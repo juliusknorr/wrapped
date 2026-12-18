@@ -82,6 +82,10 @@ Admins can turn off the yearly notification with `occ config:app:set wrapped not
 - The Zammad slide needs Elasticsearch on the Zammad server; without it the ticket search can't filter by date and the slide stays hidden
 - GitHub counts what GitHub's contribution graph counts, including private contributions only if your connection may see them
 
+## Translations
+
+Wrapped speaks English, German (du and Sie), French, Spanish, Italian, Dutch, Portuguese (Brazil), Polish and Czech. The translations were made with AI, so some may sound stiff: fixes are welcome as pull requests to `translationfiles/<language>/wrapped.po`.
+
 ## Development
 
 See [AGENTS.md](AGENTS.md) for the layout, rules and commands. Issues and pull requests are welcome at [github.com/juliusknorr/wrapped](https://github.com/juliusknorr/wrapped/issues).

@@ -30,9 +30,11 @@ Personal year in review for Nextcloud 32+: PHP backend computes one user's stats
 - `composer test:integration` and `npx playwright test` need a running Nextcloud with the app installed (`tests/bootstrap.php` expects the app 3 levels below the server root, e.g. `apps-extra/wrapped`). Playwright: `PLAYWRIGHT_BASE_URL=http://localhost:8089`
 - CI runs only cs, psalm, unit, typecheck, Vitest and build: run the integration and Playwright suites by hand before merging
 - Don't claim a suite passes you could not run
+- New or changed strings: `make l10n-extract` (updates the `.pot` and merges it into each `translationfiles/<lang>/wrapped.po`), translate the empty `msgstr`s, then `make l10n-convert`. Keep placeholders (`{name}`, `%n`, `%d`) as they are: `TranslationsTest` checks them
+- Releases: see [RELEASING.md](RELEASING.md)
 
 ## Generated, don't edit
-- `js/`, `css/` (Vite output), `l10n/` (Transifex)
+- `js/`, `css/` (Vite output), `l10n/` (`make l10n-convert` from `translationfiles/`)
 
 ## Known limits
 - File types use `mtime`, so "touched this year", not "created"

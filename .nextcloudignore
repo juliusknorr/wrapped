@@ -34,3 +34,6 @@
 /._*
 ._*
 /screenshots
+/translationfiles
+/.l10nignore
+/RELEASING.md

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Julius Knorr
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Not the app's own strings: dependencies, build output, tests
+build/
+css/
+js/
+node_modules/
+playwright/
+test-results/
+tests/
+vendor/

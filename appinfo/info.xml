@@ -21,7 +21,7 @@
 
 Slides only show up when there is something to tell. Your story is computed on your own server and only ever shown to you.
 ]]></description>
-	<version>1.6.0</version>
+	<version>1.7.0</version>
 	<licence>agpl</licence>
 	<author>Julius Knorr</author>
 	<namespace>Wrapped</namespace>

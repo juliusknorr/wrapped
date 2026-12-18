@@ -1,0 +1,702 @@
+# Czech translations for Nextcloud package.
+# Copyright (C) 2026 THE Nextcloud'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Nextcloud package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Nextcloud 3.14159\n"
+"Report-Msgid-Bugs-To: translations\\@example.com\n"
+"POT-Creation-Date: 2026-12-18 21:42+0100\n"
+"PO-Revision-Date: 2026-12-18 21:26+0100\n"
+"Last-Translator: AI translation\n"
+"Language-Team: AI translation\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: lib/Dashboard/WrappedWidget.php:42
+msgid "Your year, wrapped"
+msgstr "Tvůj rok v kostce"
+
+#: lib/Dashboard/WrappedWidget.php:69 lib/Dashboard/WrappedWidget.php:84
+#, php-format
+msgid "Open Wrapped to see your %d"
+msgstr "Otevři Wrapped a podívej se na svůj rok %d"
+
+#: lib/Dashboard/WrappedWidget.php:72
+msgid "%n active day"
+msgid_plural "%n active days"
+msgstr[0] "%n aktivní den"
+msgstr[1] "%n aktivní dny"
+msgstr[2] "%n aktivních dní"
+
+#: lib/Dashboard/WrappedWidget.php:73
+msgid "%n edit saved"
+msgid_plural "%n edits saved"
+msgstr[0] "%n uložená úprava"
+msgstr[1] "%n uložené úpravy"
+msgstr[2] "%n uložených úprav"
+
+#. TRANSLATORS src/components/WrappedStory.vue:151
+#: lib/Dashboard/WrappedWidget.php:74 specialVueFakeDummyForL10nScript.js:235
+#: specialVueFakeDummyForL10nScript.js:483
+msgid "%n share"
+msgid_plural "%n shares"
+msgstr[0] "%n sdílení"
+msgstr[1] "%n sdílení"
+msgstr[2] "%n sdílení"
+
+#: lib/Dashboard/WrappedWidget.php:75
+msgid "%n event"
+msgid_plural "%n events"
+msgstr[0] "%n událost"
+msgstr[1] "%n události"
+msgstr[2] "%n událostí"
+
+#. TRANSLATORS src/components/WrappedStory.vue:270
+#: lib/Dashboard/WrappedWidget.php:76 specialVueFakeDummyForL10nScript.js:495
+msgid "%n photo"
+msgid_plural "%n photos"
+msgstr[0] "%n fotka"
+msgstr[1] "%n fotky"
+msgstr[2] "%n fotek"
+
+#: lib/Dashboard/WrappedWidget.php:88
+msgid "Open your story"
+msgstr "Otevři svůj příběh"
+
+#: lib/Notification/Notifier.php:31 specialAppInfoFakeDummyForL10nScript.php:2
+msgid "Wrapped"
+msgstr "Wrapped"
+
+#: lib/Notification/Notifier.php:41
+#, php-format
+msgid "Your %d is wrapped"
+msgstr "Tvůj rok %d v kostce je hotový"
+
+#: lib/Notification/Notifier.php:42
+msgid "Take a look back at your year in Nextcloud."
+msgstr "Ohlédni se za svým rokem v Nextcloud."
+
+#: specialAppInfoFakeDummyForL10nScript.php:3
+msgid "Your year in Nextcloud, as a story"
+msgstr "Tvůj rok v Nextcloud jako příběh"
+
+#: specialAppInfoFakeDummyForL10nScript.php:4
+msgid ""
+"Your year in Nextcloud, told as a story. Wrapped turns what you did in your "
+"cloud this year into full-screen slides:\n"
+"\n"
+"- the days you were active and your hour of the day\n"
+"- the files you kept coming back to and what kinds of files you worked on\n"
+"- what you shared, and the people who made your year through shares, calls "
+"and chats\n"
+"- Talk messages and calls, tasks and Deck cards you finished\n"
+"- your most frequent meetings, your longest event and your biggest one\n"
+"- one photo for every month, the faces you named and the places you visited\n"
+"- notes, mails, Collectives pages, recipes and bookmarks\n"
+"- your GitHub contributions and Zammad tickets, when those integrations are "
+"connected\n"
+"\n"
+"Slides only show up when there is something to tell. Your story is computed "
+"on your own server and only ever shown to you."
+msgstr ""
+"Tvůj rok v Nextcloud vyprávěný jako příběh. Wrapped promění to, co se letos "
+"dělo ve tvém cloudu, v celoobrazovkové snímky:\n"
+"\n"
+"- tvoje aktivní dny a tvoje oblíbená denní doba\n"
+"- soubory, ke kterým se stále vracíš, a druhy souborů, se kterými pracuješ\n"
+"- co sdílíš a lidé, kteří ti tvořili rok díky sdílení, hovorům a chatům\n"
+"- zprávy a hovory v Talk, dokončené úkoly a karty v Deck\n"
+"- tvoje nejčastější schůzky, nejdelší a největší událost\n"
+"- jedna fotka za každý měsíc, pojmenované tváře a navštívená místa\n"
+"- poznámky, e-maily, stránky v Kolektivech, recepty a záložky\n"
+"- tvoje příspěvky ve službě GitHub a tikety v Zammad, pokud jsou tyto "
+"integrace připojené\n"
+"\n"
+"Snímky se zobrazí, jen když je o čem vyprávět. Tvůj příběh se počítá na tvém "
+"vlastním serveru a vidíš ho jen ty."
+
+#: specialVueFakeDummyForL10nScript.js:39
+msgid "Recalculating failed, try again later."
+msgstr "Přepočítání se nezdařilo, zkus to později."
+
+#: specialVueFakeDummyForL10nScript.js:41
+msgid "Loading {year} failed, try again later."
+msgstr "Načtení roku {year} se nezdařilo, zkus to později."
+
+#. TRANSLATORS src/App.vue:17
+#: specialVueFakeDummyForL10nScript.js:61
+msgid "Your year could not be loaded"
+msgstr "Tvůj rok se nepodařilo načíst"
+
+#. TRANSLATORS src/App.vue:20
+#: specialVueFakeDummyForL10nScript.js:63
+msgid "Wrapping up your year…"
+msgstr "Shrnujeme tvůj rok…"
+
+#. TRANSLATORS src/App.vue:21
+#: specialVueFakeDummyForL10nScript.js:65
+msgid "The first time takes a moment."
+msgstr "Poprvé to chvilku trvá."
+
+#: specialVueFakeDummyForL10nScript.js:169
+msgid "You showed up on {percent}% of all days this year."
+msgstr "Letos ti patřilo {percent} % všech dní."
+
+#: specialVueFakeDummyForL10nScript.js:171
+msgid "You spent %n hour in calls, that is {movies} movies back to back."
+msgid_plural ""
+"You spent %n hours in calls, that is {movies} movies back to back."
+msgstr[0] "%n hodina v hovorech. To je jako {movies}× film, jeden za druhým."
+msgstr[1] "%n hodiny v hovorech. To je jako {movies}× film, jeden za druhým."
+msgstr[2] "%n hodin v hovorech. To je jako {movies}× film, jeden za druhým."
+
+#: specialVueFakeDummyForL10nScript.js:173
+msgid "Your most productive day of the week: {weekday}."
+msgstr "Tvůj nejproduktivnější den v týdnu: {weekday}."
+
+#: specialVueFakeDummyForL10nScript.js:195
+msgid "%n note written or edited"
+msgid_plural "%n notes written or edited"
+msgstr[0] "%n napsaná nebo upravená poznámka"
+msgstr[1] "%n napsané nebo upravené poznámky"
+msgstr[2] "%n napsaných nebo upravených poznámek"
+
+#: specialVueFakeDummyForL10nScript.js:198
+msgid "%n mail sent"
+msgid_plural "%n mails sent"
+msgstr[0] "%n odeslaný e-mail"
+msgstr[1] "%n odeslané e-maily"
+msgstr[2] "%n odeslaných e-mailů"
+
+#: specialVueFakeDummyForL10nScript.js:200
+msgid "{sent}, mostly to {names}"
+msgstr "{sent}, nejčastěji pro: {names}"
+
+#: specialVueFakeDummyForL10nScript.js:203
+msgid "%n page shaped in Collectives"
+msgid_plural "%n pages shaped in Collectives"
+msgstr[0] "%n stránka upravená v Kolektivech"
+msgstr[1] "%n stránky upravené v Kolektivech"
+msgstr[2] "%n stránek upravených v Kolektivech"
+
+#: specialVueFakeDummyForL10nScript.js:204
+msgid "{pages}, most in {collective}"
+msgstr "{pages}, nejvíc v: {collective}"
+
+#: specialVueFakeDummyForL10nScript.js:207
+msgid "%n recipe saved"
+msgid_plural "%n recipes saved"
+msgstr[0] "%n uložený recept"
+msgstr[1] "%n uložené recepty"
+msgstr[2] "%n uložených receptů"
+
+#: specialVueFakeDummyForL10nScript.js:210
+msgid "%n bookmark added"
+msgid_plural "%n bookmarks added"
+msgstr[0] "%n přidaná záložka"
+msgstr[1] "%n přidané záložky"
+msgstr[2] "%n přidaných záložek"
+
+#: specialVueFakeDummyForL10nScript.js:211
+msgid "{added}, most from {domain}"
+msgstr "{added}, nejvíc z: {domain}"
+
+#: specialVueFakeDummyForL10nScript.js:221
+msgid "%n commit"
+msgid_plural "%n commits"
+msgstr[0] "%n commit"
+msgstr[1] "%n commity"
+msgstr[2] "%n commitů"
+
+#: specialVueFakeDummyForL10nScript.js:222
+msgid "%n pull request"
+msgid_plural "%n pull requests"
+msgstr[0] "%n pull request"
+msgstr[1] "%n pull requesty"
+msgstr[2] "%n pull requestů"
+
+#: specialVueFakeDummyForL10nScript.js:223
+msgid "%n review"
+msgid_plural "%n reviews"
+msgstr[0] "%n revize"
+msgstr[1] "%n revize"
+msgstr[2] "%n revizí"
+
+#: specialVueFakeDummyForL10nScript.js:224
+msgid "%n issue"
+msgid_plural "%n issues"
+msgstr[0] "%n hlášení"
+msgstr[1] "%n hlášení"
+msgstr[2] "%n hlášení"
+
+#: specialVueFakeDummyForL10nScript.js:236
+msgid "%n call"
+msgid_plural "%n calls"
+msgstr[0] "%n hovor"
+msgstr[1] "%n hovory"
+msgstr[2] "%n hovorů"
+
+#: specialVueFakeDummyForL10nScript.js:237
+msgid "%n message"
+msgid_plural "%n messages"
+msgstr[0] "%n zpráva"
+msgstr[1] "%n zprávy"
+msgstr[2] "%n zpráv"
+
+#: specialVueFakeDummyForL10nScript.js:243
+msgid "an early bird"
+msgstr "ranním ptáčetem"
+
+#: specialVueFakeDummyForL10nScript.js:244
+msgid "a daytime hero"
+msgstr "hvězdou dne"
+
+#: specialVueFakeDummyForL10nScript.js:245
+msgid "an evening regular"
+msgstr "stálicí večerů"
+
+#: specialVueFakeDummyForL10nScript.js:246
+msgid "a night owl"
+msgstr "noční sovou"
+
+#: specialVueFakeDummyForL10nScript.js:251
+msgid "Documents"
+msgstr "Dokumenty"
+
+#: specialVueFakeDummyForL10nScript.js:252
+msgid "Spreadsheets"
+msgstr "Tabulky"
+
+#: specialVueFakeDummyForL10nScript.js:253
+msgid "Presentations"
+msgstr "Prezentace"
+
+#: specialVueFakeDummyForL10nScript.js:254
+msgid "Images"
+msgstr "Obrázky"
+
+#: specialVueFakeDummyForL10nScript.js:255
+msgid "Videos"
+msgstr "Videa"
+
+#: specialVueFakeDummyForL10nScript.js:256
+msgid "Audio"
+msgstr "Zvuk"
+
+#: specialVueFakeDummyForL10nScript.js:257
+msgid "Other"
+msgstr "Ostatní"
+
+#: specialVueFakeDummyForL10nScript.js:268
+msgid "active days"
+msgstr "aktivní dny"
+
+#. TRANSLATORS src/components/WrappedStory.vue:78
+#: specialVueFakeDummyForL10nScript.js:269
+#: specialVueFakeDummyForL10nScript.js:389
+msgid "edits saved"
+msgstr "uložené úpravy"
+
+#: specialVueFakeDummyForL10nScript.js:270
+msgid "shares"
+msgstr "sdílení"
+
+#: specialVueFakeDummyForL10nScript.js:271
+msgid "messages"
+msgstr "zprávy"
+
+#. TRANSLATORS src/components/WrappedStory.vue:193
+#: specialVueFakeDummyForL10nScript.js:272
+#: specialVueFakeDummyForL10nScript.js:423
+msgid "minutes in calls"
+msgstr "minuty v hovorech"
+
+#: specialVueFakeDummyForL10nScript.js:273
+msgid "things done"
+msgstr "hotové věci"
+
+#: specialVueFakeDummyForL10nScript.js:274
+msgid "countries"
+msgstr "země"
+
+#: specialVueFakeDummyForL10nScript.js:275
+msgid "events"
+msgstr "události"
+
+#: specialVueFakeDummyForL10nScript.js:276
+msgid "photos"
+msgstr "fotky"
+
+#: specialVueFakeDummyForL10nScript.js:303
+msgid "My {year}, wrapped"
+msgstr "Můj rok {year} v kostce"
+
+#: specialVueFakeDummyForL10nScript.js:308
+msgid "Nextcloud Wrapped"
+msgstr "Nextcloud Wrapped"
+
+#: specialVueFakeDummyForL10nScript.js:325
+msgid "The card could not be created."
+msgstr "Kartu se nepodařilo vytvořit."
+
+#. TRANSLATORS src/components/WrappedStory.vue:8
+#: specialVueFakeDummyForL10nScript.js:365
+msgid "Your {year} in review"
+msgstr "Ohlédnutí za rokem {year}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:12
+#. TRANSLATORS src/components/WrappedStory.vue:20
+#: specialVueFakeDummyForL10nScript.js:367
+#: specialVueFakeDummyForL10nScript.js:369
+msgid "Slide {current} of {total}"
+msgstr "Snímek {current} z {total}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:33
+#: specialVueFakeDummyForL10nScript.js:371
+msgid "Hey {name}"
+msgstr "Ahoj, {name}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:36
+#: specialVueFakeDummyForL10nScript.js:373
+msgid "Your {year}, wrapped"
+msgstr "Tvůj rok {year} v kostce"
+
+#. TRANSLATORS src/components/WrappedStory.vue:39
+#: specialVueFakeDummyForL10nScript.js:375
+msgid ""
+"Part of your activity from {year} has already expired, so some numbers are "
+"lower than they were."
+msgstr ""
+"Část tvé aktivity z roku {year} už vypršela, takže některá čísla jsou nižší "
+"než dřív."
+
+#. TRANSLATORS src/components/WrappedStory.vue:42
+#: specialVueFakeDummyForL10nScript.js:377
+msgid "Tap or press → to start"
+msgstr "Začni klepnutím nebo klávesou →"
+
+#. TRANSLATORS src/components/WrappedStory.vue:55
+#: specialVueFakeDummyForL10nScript.js:379
+msgid "You showed up on"
+msgstr "Letos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:57
+#: specialVueFakeDummyForL10nScript.js:381
+msgid "days this year"
+msgstr "dní s tvou aktivitou"
+
+#. TRANSLATORS src/components/WrappedStory.vue:60
+#: specialVueFakeDummyForL10nScript.js:383
+msgid "Activity per day"
+msgstr "Aktivita po dnech"
+
+#. TRANSLATORS src/components/WrappedStory.vue:62
+#: specialVueFakeDummyForL10nScript.js:385
+msgid "Your busiest day was {date}, with {count} actions"
+msgstr "Nejrušnější den: {date}, počet akcí: {count}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:77
+#: specialVueFakeDummyForL10nScript.js:387
+msgid "files created"
+msgstr "vytvořené soubory"
+
+#. TRANSLATORS src/components/WrappedStory.vue:82
+#: specialVueFakeDummyForL10nScript.js:391
+msgid "You kept coming back to"
+msgstr "Soubory, ke kterým se nejčastěji vracíš"
+
+#. TRANSLATORS src/components/WrappedStory.vue:91
+#: specialVueFakeDummyForL10nScript.js:393
+msgid "(opens in a new tab)"
+msgstr "(otevře se v nové kartě)"
+
+#. TRANSLATORS src/components/WrappedStory.vue:100
+#: specialVueFakeDummyForL10nScript.js:395
+msgid "You are"
+msgstr "Jsi"
+
+#. TRANSLATORS src/components/WrappedStory.vue:109
+#: specialVueFakeDummyForL10nScript.js:397
+msgid "Activity per hour of the day"
+msgstr "Aktivita podle hodiny dne"
+
+#. TRANSLATORS src/components/WrappedStory.vue:111
+#: specialVueFakeDummyForL10nScript.js:399
+msgid ""
+"Most of your work happened around {hour}. Your busiest month was {month}."
+msgstr "Nejvíc práce kolem {hour}. Nejrušnější měsíc: {month}."
+
+#. TRANSLATORS src/components/WrappedStory.vue:119
+#: specialVueFakeDummyForL10nScript.js:401
+msgid "files touched"
+msgstr "vytvořené nebo upravené soubory"
+
+#. TRANSLATORS src/components/WrappedStory.vue:122
+#: specialVueFakeDummyForL10nScript.js:403
+msgid "{size} added or changed this year, {total} stored in total"
+msgstr "Letos přidáno nebo změněno {size}, celkem uloženo {total}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:131
+#: specialVueFakeDummyForL10nScript.js:405
+msgid "shares you created"
+msgstr "vytvořená sdílení"
+
+#. TRANSLATORS src/components/WrappedStory.vue:132
+#: specialVueFakeDummyForL10nScript.js:407
+msgid "shares you received"
+msgstr "přijatá sdílení"
+
+#. TRANSLATORS src/components/WrappedStory.vue:139
+#: specialVueFakeDummyForL10nScript.js:409
+msgid "Shared most with"
+msgstr "Nejvíc sdílení s"
+
+#. TRANSLATORS src/components/WrappedStory.vue:159
+#: specialVueFakeDummyForL10nScript.js:411
+msgid "Getting things done"
+msgstr "Hotovo a odškrtnuto"
+
+#. TRANSLATORS src/components/WrappedStory.vue:162
+#: specialVueFakeDummyForL10nScript.js:413
+msgid "tasks completed"
+msgstr "dokončené úkoly"
+
+#. TRANSLATORS src/components/WrappedStory.vue:163
+#: specialVueFakeDummyForL10nScript.js:415
+msgid "Deck cards done"
+msgstr "hotové karty v Deck"
+
+#. TRANSLATORS src/components/WrappedStory.vue:164
+#: specialVueFakeDummyForL10nScript.js:417
+msgid "Deck cards created"
+msgstr "vytvořené karty v Deck"
+
+#. TRANSLATORS src/components/WrappedStory.vue:167
+#: specialVueFakeDummyForL10nScript.js:419
+msgid "Your busiest board"
+msgstr "Tvoje nejrušnější tabule"
+
+#. TRANSLATORS src/components/WrappedStory.vue:174
+#: specialVueFakeDummyForL10nScript.js:421
+msgid "The people who made your year"
+msgstr "Lidé, kteří ti tvořili rok"
+
+#. TRANSLATORS src/components/WrappedStory.vue:203
+#: specialVueFakeDummyForL10nScript.js:425
+msgid "messages sent in Talk"
+msgstr "zprávy odeslané v Talk"
+
+#. TRANSLATORS src/components/WrappedStory.vue:208
+#: specialVueFakeDummyForL10nScript.js:427
+msgid "Your favourite place to chat:"
+msgstr "Tvoje oblíbené místo na pokec:"
+
+#. TRANSLATORS src/components/WrappedStory.vue:212
+#: specialVueFakeDummyForL10nScript.js:429
+msgid "Chattiest hour: {hour}"
+msgstr "Nejupovídanější hodina: {hour}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:217
+#: specialVueFakeDummyForL10nScript.js:431
+msgid "calendar events"
+msgstr "události v kalendáři"
+
+#. TRANSLATORS src/components/WrappedStory.vue:230
+#: specialVueFakeDummyForL10nScript.js:433
+msgid "Events per month"
+msgstr "Události po měsících"
+
+#. TRANSLATORS src/components/WrappedStory.vue:232
+#: specialVueFakeDummyForL10nScript.js:435
+msgid "Longest: {title}, {duration}"
+msgstr "Nejdelší: {title}, {duration}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:238
+#: specialVueFakeDummyForL10nScript.js:437
+msgid "{month} was your busiest month"
+msgstr "Nejrušnější měsíc: {month}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:243
+#: specialVueFakeDummyForL10nScript.js:439
+msgid "photos and videos"
+msgstr "fotky a videa"
+
+#. TRANSLATORS src/components/WrappedStory.vue:253
+#: specialVueFakeDummyForL10nScript.js:441
+msgid "Most of them from {month}"
+msgstr "Nejčastější měsíc: {month}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:259
+#: specialVueFakeDummyForL10nScript.js:443
+msgid "The faces of your year"
+msgstr "Tváře tvého roku"
+
+#. TRANSLATORS src/components/WrappedStory.vue:293
+#: specialVueFakeDummyForL10nScript.js:447
+msgid "Around your apps"
+msgstr "Napříč tvými aplikacemi"
+
+#. TRANSLATORS src/components/WrappedStory.vue:306
+#: specialVueFakeDummyForL10nScript.js:449
+msgid "contributions on GitHub"
+msgstr "příspěvky ve službě GitHub"
+
+#. TRANSLATORS src/components/WrappedStory.vue:312
+#: specialVueFakeDummyForL10nScript.js:451
+msgid "GitHub contributions per day"
+msgstr "Příspěvky ve službě GitHub po dnech"
+
+#. TRANSLATORS src/components/WrappedStory.vue:320
+#: specialVueFakeDummyForL10nScript.js:455
+msgid "On the help desk"
+msgstr "Na helpdesku"
+
+#. TRANSLATORS src/components/WrappedStory.vue:323
+#: specialVueFakeDummyForL10nScript.js:457
+msgid "of your Zammad tickets closed"
+msgstr "uzavřené tikety v Zammad"
+
+#. TRANSLATORS src/components/WrappedStory.vue:324
+#: specialVueFakeDummyForL10nScript.js:459
+msgid "Zammad tickets opened"
+msgstr "otevřené tikety v Zammad"
+
+#. TRANSLATORS src/components/WrappedStory.vue:330
+#: specialVueFakeDummyForL10nScript.js:461
+msgid "Did you know?"
+msgstr "Zajímavosti"
+
+#. TRANSLATORS src/components/WrappedStory.vue:344
+#: specialVueFakeDummyForL10nScript.js:463
+msgid "That was {year}"
+msgstr "To byl rok {year}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:354
+#: specialVueFakeDummyForL10nScript.js:465
+msgid "{change} vs {year}"
+msgstr "{change} oproti {year}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:359
+#: specialVueFakeDummyForL10nScript.js:467
+msgid "Calculated {date}"
+msgstr "Spočítáno: {date}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:366
+#: specialVueFakeDummyForL10nScript.js:469
+msgid "Share card"
+msgstr "Sdílet kartu"
+
+#. TRANSLATORS src/components/WrappedStory.vue:369
+#: specialVueFakeDummyForL10nScript.js:471
+msgid "Recalculate"
+msgstr "Přepočítat"
+
+#. TRANSLATORS src/components/WrappedStory.vue:388
+#: specialVueFakeDummyForL10nScript.js:473
+msgid "Previous slide"
+msgstr "Předchozí snímek"
+
+#. TRANSLATORS src/components/WrappedStory.vue:395
+#: specialVueFakeDummyForL10nScript.js:475
+msgid "Next slide"
+msgstr "Další snímek"
+
+#. TRANSLATORS src/components/WrappedStory.vue:68
+#: specialVueFakeDummyForL10nScript.js:477
+msgid "Longest streak: %n day in a row, {start} to {end}"
+msgid_plural "Longest streak: %n days in a row, {start} to {end}"
+msgstr[0] "Nejdelší série: %n den v řadě, {start} – {end}"
+msgstr[1] "Nejdelší série: %n dny v řadě, {start} – {end}"
+msgstr[2] "Nejdelší série: %n dní v řadě, {start} – {end}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:92
+#: specialVueFakeDummyForL10nScript.js:479
+msgid "%n edit"
+msgid_plural "%n edits"
+msgstr[0] "%n úprava"
+msgstr[1] "%n úpravy"
+msgstr[2] "%n úprav"
+
+#. TRANSLATORS src/components/WrappedStory.vue:135
+#: specialVueFakeDummyForL10nScript.js:481
+msgid "including %n public link"
+msgid_plural "including %n public links"
+msgstr[0] "z toho %n veřejný odkaz"
+msgstr[1] "z toho %n veřejné odkazy"
+msgstr[2] "z toho %n veřejných odkazů"
+
+#. TRANSLATORS src/components/WrappedStory.vue:195
+#: specialVueFakeDummyForL10nScript.js:485
+msgid "across %n call"
+msgid_plural "across %n calls"
+msgstr[0] "v %n hovoru"
+msgstr[1] "v %n hovorech"
+msgstr[2] "v %n hovorech"
+
+#. TRANSLATORS src/components/WrappedStory.vue:198
+#: specialVueFakeDummyForL10nScript.js:487
+msgid "Your longest call took %n minute"
+msgid_plural "Your longest call took %n minutes"
+msgstr[0] "Nejdelší hovor: %n minuta"
+msgstr[1] "Nejdelší hovor: %n minuty"
+msgstr[2] "Nejdelší hovor: %n minut"
+
+#. TRANSLATORS src/components/WrappedStory.vue:205
+#: specialVueFakeDummyForL10nScript.js:489
+msgid "across %n conversation"
+msgid_plural "across %n conversations"
+msgstr[0] "v %n konverzaci"
+msgstr[1] "v %n konverzacích"
+msgstr[2] "v %n konverzacích"
+
+#. TRANSLATORS src/components/WrappedStory.vue:223
+#: specialVueFakeDummyForL10nScript.js:491
+msgid "%n time"
+msgid_plural "%n times"
+msgstr[0] "%nkrát"
+msgstr[1] "%nkrát"
+msgstr[2] "%nkrát"
+
+#. TRANSLATORS src/components/WrappedStory.vue:235
+#: specialVueFakeDummyForL10nScript.js:493
+msgid "Biggest: {title}, with %n person"
+msgid_plural "Biggest: {title}, with %n people"
+msgstr[0] "Největší: {title}, %n osoba"
+msgstr[1] "Největší: {title}, %n osoby"
+msgstr[2] "Největší: {title}, %n osob"
+
+#. TRANSLATORS src/components/WrappedStory.vue:276
+#: specialVueFakeDummyForL10nScript.js:497
+msgid "country in your photos"
+msgid_plural "countries in your photos"
+msgstr[0] "země na tvých fotkách"
+msgstr[1] "země na tvých fotkách"
+msgstr[2] "zemí na tvých fotkách"
+
+#. TRANSLATORS src/components/WrappedStory.vue:277
+#: specialVueFakeDummyForL10nScript.js:499
+msgid "place in your photos"
+msgid_plural "places in your photos"
+msgstr[0] "místo na tvých fotkách"
+msgstr[1] "místa na tvých fotkách"
+msgstr[2] "míst na tvých fotkách"
+
+#. TRANSLATORS src/components/YearPicker.vue:6
+#: specialVueFakeDummyForL10nScript.js:530
+msgid "Pick a year"
+msgstr "Vyber rok"
+
+#. TRANSLATORS src/components/WrappedStory.vue:314
+#: specialVueFakeDummyForL10nScript.js:453
+msgid "Most commits in {repos}"
+msgstr "Nejvíc commitů: {repos}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:287
+#: specialVueFakeDummyForL10nScript.js:445
+msgid "Favourite spots: {places}"
+msgstr "Oblíbená místa: {places}"

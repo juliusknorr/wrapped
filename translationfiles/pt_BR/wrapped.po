@@ -1,0 +1,681 @@
+# Portuguese translations for Nextcloud package.
+# Copyright (C) 2026 THE Nextcloud'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Nextcloud package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Nextcloud 3.14159\n"
+"Report-Msgid-Bugs-To: translations\\@example.com\n"
+"POT-Creation-Date: 2026-12-18 21:42+0100\n"
+"PO-Revision-Date: 2026-12-18 21:26+0100\n"
+"Last-Translator: AI translation\n"
+"Language-Team: AI translation\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: lib/Dashboard/WrappedWidget.php:42
+msgid "Your year, wrapped"
+msgstr "Seu ano, em retrospectiva"
+
+#: lib/Dashboard/WrappedWidget.php:69 lib/Dashboard/WrappedWidget.php:84
+#, php-format
+msgid "Open Wrapped to see your %d"
+msgstr "Abra o Wrapped para ver o seu %d"
+
+#: lib/Dashboard/WrappedWidget.php:72
+msgid "%n active day"
+msgid_plural "%n active days"
+msgstr[0] "%n dia ativo"
+msgstr[1] "%n dias ativos"
+
+#: lib/Dashboard/WrappedWidget.php:73
+msgid "%n edit saved"
+msgid_plural "%n edits saved"
+msgstr[0] "%n edição salva"
+msgstr[1] "%n edições salvas"
+
+#. TRANSLATORS src/components/WrappedStory.vue:151
+#: lib/Dashboard/WrappedWidget.php:74 specialVueFakeDummyForL10nScript.js:235
+#: specialVueFakeDummyForL10nScript.js:483
+msgid "%n share"
+msgid_plural "%n shares"
+msgstr[0] "%n compartilhamento"
+msgstr[1] "%n compartilhamentos"
+
+#: lib/Dashboard/WrappedWidget.php:75
+msgid "%n event"
+msgid_plural "%n events"
+msgstr[0] "%n evento"
+msgstr[1] "%n eventos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:270
+#: lib/Dashboard/WrappedWidget.php:76 specialVueFakeDummyForL10nScript.js:495
+msgid "%n photo"
+msgid_plural "%n photos"
+msgstr[0] "%n foto"
+msgstr[1] "%n fotos"
+
+#: lib/Dashboard/WrappedWidget.php:88
+msgid "Open your story"
+msgstr "Abrir sua história"
+
+#: lib/Notification/Notifier.php:31 specialAppInfoFakeDummyForL10nScript.php:2
+msgid "Wrapped"
+msgstr "Wrapped"
+
+#: lib/Notification/Notifier.php:41
+#, php-format
+msgid "Your %d is wrapped"
+msgstr "Seu %d está pronto"
+
+#: lib/Notification/Notifier.php:42
+msgid "Take a look back at your year in Nextcloud."
+msgstr "Relembre o seu ano no Nextcloud."
+
+#: specialAppInfoFakeDummyForL10nScript.php:3
+msgid "Your year in Nextcloud, as a story"
+msgstr "Seu ano no Nextcloud, contado como uma história"
+
+#: specialAppInfoFakeDummyForL10nScript.php:4
+msgid ""
+"Your year in Nextcloud, told as a story. Wrapped turns what you did in your "
+"cloud this year into full-screen slides:\n"
+"\n"
+"- the days you were active and your hour of the day\n"
+"- the files you kept coming back to and what kinds of files you worked on\n"
+"- what you shared, and the people who made your year through shares, calls "
+"and chats\n"
+"- Talk messages and calls, tasks and Deck cards you finished\n"
+"- your most frequent meetings, your longest event and your biggest one\n"
+"- one photo for every month, the faces you named and the places you visited\n"
+"- notes, mails, Collectives pages, recipes and bookmarks\n"
+"- your GitHub contributions and Zammad tickets, when those integrations are "
+"connected\n"
+"\n"
+"Slides only show up when there is something to tell. Your story is computed "
+"on your own server and only ever shown to you."
+msgstr ""
+"Seu ano no Nextcloud, contado como uma história. O Wrapped transforma o que "
+"você fez na sua nuvem este ano em slides de tela cheia:\n"
+"\n"
+"- os dias em que você esteve ativo e a sua hora do dia\n"
+"- os arquivos aos quais você sempre voltava e os tipos de arquivo com que "
+"trabalhou\n"
+"- o que você compartilhou e as pessoas que marcaram o seu ano em "
+"compartilhamentos, chamadas e conversas\n"
+"- mensagens e chamadas do Talk, tarefas e cartões do Deck que você concluiu\n"
+"- suas reuniões mais frequentes, seu evento mais longo e o maior deles\n"
+"- uma foto para cada mês, os rostos que você nomeou e os lugares que "
+"visitou\n"
+"- notas, e-mails, páginas do Coletivos, receitas e favoritos\n"
+"- suas contribuições no GitHub e seus tickets do Zammad, quando essas "
+"integrações estão conectadas\n"
+"\n"
+"Os slides só aparecem quando há algo para contar. Sua história é calculada "
+"no seu próprio servidor e só é mostrada para você."
+
+#: specialVueFakeDummyForL10nScript.js:39
+msgid "Recalculating failed, try again later."
+msgstr "Falha ao recalcular, tente novamente mais tarde."
+
+#: specialVueFakeDummyForL10nScript.js:41
+msgid "Loading {year} failed, try again later."
+msgstr "Falha ao carregar {year}, tente novamente mais tarde."
+
+#. TRANSLATORS src/App.vue:17
+#: specialVueFakeDummyForL10nScript.js:61
+msgid "Your year could not be loaded"
+msgstr "Não foi possível carregar o seu ano"
+
+#. TRANSLATORS src/App.vue:20
+#: specialVueFakeDummyForL10nScript.js:63
+msgid "Wrapping up your year…"
+msgstr "Embrulhando o seu ano…"
+
+#. TRANSLATORS src/App.vue:21
+#: specialVueFakeDummyForL10nScript.js:65
+msgid "The first time takes a moment."
+msgstr "A primeira vez leva um momentinho."
+
+#: specialVueFakeDummyForL10nScript.js:169
+msgid "You showed up on {percent}% of all days this year."
+msgstr "Você marcou presença em {percent}% dos dias deste ano."
+
+#: specialVueFakeDummyForL10nScript.js:171
+msgid "You spent %n hour in calls, that is {movies} movies back to back."
+msgid_plural ""
+"You spent %n hours in calls, that is {movies} movies back to back."
+msgstr[0] "Você passou %n hora em chamadas, o que dá {movies} filmes seguidos."
+msgstr[1] ""
+"Você passou %n horas em chamadas, o que dá {movies} filmes seguidos."
+
+#: specialVueFakeDummyForL10nScript.js:173
+msgid "Your most productive day of the week: {weekday}."
+msgstr "Seu dia mais produtivo da semana: {weekday}."
+
+#: specialVueFakeDummyForL10nScript.js:195
+msgid "%n note written or edited"
+msgid_plural "%n notes written or edited"
+msgstr[0] "%n nota escrita ou editada"
+msgstr[1] "%n notas escritas ou editadas"
+
+#: specialVueFakeDummyForL10nScript.js:198
+msgid "%n mail sent"
+msgid_plural "%n mails sent"
+msgstr[0] "%n e-mail enviado"
+msgstr[1] "%n e-mails enviados"
+
+#: specialVueFakeDummyForL10nScript.js:200
+msgid "{sent}, mostly to {names}"
+msgstr "{sent}, principalmente para {names}"
+
+#: specialVueFakeDummyForL10nScript.js:203
+msgid "%n page shaped in Collectives"
+msgid_plural "%n pages shaped in Collectives"
+msgstr[0] "%n página criada no Coletivos"
+msgstr[1] "%n páginas criadas no Coletivos"
+
+#: specialVueFakeDummyForL10nScript.js:204
+msgid "{pages}, most in {collective}"
+msgstr "{pages}, a maioria em {collective}"
+
+#: specialVueFakeDummyForL10nScript.js:207
+msgid "%n recipe saved"
+msgid_plural "%n recipes saved"
+msgstr[0] "%n receita salva"
+msgstr[1] "%n receitas salvas"
+
+#: specialVueFakeDummyForL10nScript.js:210
+msgid "%n bookmark added"
+msgid_plural "%n bookmarks added"
+msgstr[0] "%n favorito adicionado"
+msgstr[1] "%n favoritos adicionados"
+
+#: specialVueFakeDummyForL10nScript.js:211
+msgid "{added}, most from {domain}"
+msgstr "{added}, a maioria de {domain}"
+
+#: specialVueFakeDummyForL10nScript.js:221
+msgid "%n commit"
+msgid_plural "%n commits"
+msgstr[0] "%n commit"
+msgstr[1] "%n commits"
+
+#: specialVueFakeDummyForL10nScript.js:222
+msgid "%n pull request"
+msgid_plural "%n pull requests"
+msgstr[0] "%n pull request"
+msgstr[1] "%n pull requests"
+
+#: specialVueFakeDummyForL10nScript.js:223
+msgid "%n review"
+msgid_plural "%n reviews"
+msgstr[0] "%n revisão"
+msgstr[1] "%n revisões"
+
+#: specialVueFakeDummyForL10nScript.js:224
+msgid "%n issue"
+msgid_plural "%n issues"
+msgstr[0] "%n issue"
+msgstr[1] "%n issues"
+
+#: specialVueFakeDummyForL10nScript.js:236
+msgid "%n call"
+msgid_plural "%n calls"
+msgstr[0] "%n chamada"
+msgstr[1] "%n chamadas"
+
+#: specialVueFakeDummyForL10nScript.js:237
+msgid "%n message"
+msgid_plural "%n messages"
+msgstr[0] "%n mensagem"
+msgstr[1] "%n mensagens"
+
+#: specialVueFakeDummyForL10nScript.js:243
+msgid "an early bird"
+msgstr "da turma da manhã"
+
+#: specialVueFakeDummyForL10nScript.js:244
+msgid "a daytime hero"
+msgstr "um destaque do dia"
+
+#: specialVueFakeDummyForL10nScript.js:245
+msgid "an evening regular"
+msgstr "da turma do fim de tarde"
+
+#: specialVueFakeDummyForL10nScript.js:246
+msgid "a night owl"
+msgstr "uma coruja da noite"
+
+#: specialVueFakeDummyForL10nScript.js:251
+msgid "Documents"
+msgstr "Documentos"
+
+#: specialVueFakeDummyForL10nScript.js:252
+msgid "Spreadsheets"
+msgstr "Planilhas"
+
+#: specialVueFakeDummyForL10nScript.js:253
+msgid "Presentations"
+msgstr "Apresentações"
+
+#: specialVueFakeDummyForL10nScript.js:254
+msgid "Images"
+msgstr "Imagens"
+
+#: specialVueFakeDummyForL10nScript.js:255
+msgid "Videos"
+msgstr "Vídeos"
+
+#: specialVueFakeDummyForL10nScript.js:256
+msgid "Audio"
+msgstr "Áudio"
+
+#: specialVueFakeDummyForL10nScript.js:257
+msgid "Other"
+msgstr "Outros"
+
+#: specialVueFakeDummyForL10nScript.js:268
+msgid "active days"
+msgstr "dias ativos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:78
+#: specialVueFakeDummyForL10nScript.js:269
+#: specialVueFakeDummyForL10nScript.js:389
+msgid "edits saved"
+msgstr "edições salvas"
+
+#: specialVueFakeDummyForL10nScript.js:270
+msgid "shares"
+msgstr "compartilhamentos"
+
+#: specialVueFakeDummyForL10nScript.js:271
+msgid "messages"
+msgstr "mensagens"
+
+#. TRANSLATORS src/components/WrappedStory.vue:193
+#: specialVueFakeDummyForL10nScript.js:272
+#: specialVueFakeDummyForL10nScript.js:423
+msgid "minutes in calls"
+msgstr "minutos em chamadas"
+
+#: specialVueFakeDummyForL10nScript.js:273
+msgid "things done"
+msgstr "coisas feitas"
+
+#: specialVueFakeDummyForL10nScript.js:274
+msgid "countries"
+msgstr "países"
+
+#: specialVueFakeDummyForL10nScript.js:275
+msgid "events"
+msgstr "eventos"
+
+#: specialVueFakeDummyForL10nScript.js:276
+msgid "photos"
+msgstr "fotos"
+
+#: specialVueFakeDummyForL10nScript.js:303
+msgid "My {year}, wrapped"
+msgstr "Meu {year}, em retrospectiva"
+
+#: specialVueFakeDummyForL10nScript.js:308
+msgid "Nextcloud Wrapped"
+msgstr "Nextcloud Wrapped"
+
+#: specialVueFakeDummyForL10nScript.js:325
+msgid "The card could not be created."
+msgstr "Não foi possível criar o cartão."
+
+#. TRANSLATORS src/components/WrappedStory.vue:8
+#: specialVueFakeDummyForL10nScript.js:365
+msgid "Your {year} in review"
+msgstr "Seu {year} em revista"
+
+#. TRANSLATORS src/components/WrappedStory.vue:12
+#. TRANSLATORS src/components/WrappedStory.vue:20
+#: specialVueFakeDummyForL10nScript.js:367
+#: specialVueFakeDummyForL10nScript.js:369
+msgid "Slide {current} of {total}"
+msgstr "Slide {current} de {total}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:33
+#: specialVueFakeDummyForL10nScript.js:371
+msgid "Hey {name}"
+msgstr "Olá, {name}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:36
+#: specialVueFakeDummyForL10nScript.js:373
+msgid "Your {year}, wrapped"
+msgstr "Seu {year}, em retrospectiva"
+
+#. TRANSLATORS src/components/WrappedStory.vue:39
+#: specialVueFakeDummyForL10nScript.js:375
+msgid ""
+"Part of your activity from {year} has already expired, so some numbers are "
+"lower than they were."
+msgstr ""
+"Parte da sua atividade de {year} já expirou, então alguns números estão "
+"menores do que eram."
+
+#. TRANSLATORS src/components/WrappedStory.vue:42
+#: specialVueFakeDummyForL10nScript.js:377
+msgid "Tap or press → to start"
+msgstr "Toque ou pressione → para começar"
+
+#. TRANSLATORS src/components/WrappedStory.vue:55
+#: specialVueFakeDummyForL10nScript.js:379
+msgid "You showed up on"
+msgstr "Você marcou presença em"
+
+#. TRANSLATORS src/components/WrappedStory.vue:57
+#: specialVueFakeDummyForL10nScript.js:381
+msgid "days this year"
+msgstr "dias este ano"
+
+#. TRANSLATORS src/components/WrappedStory.vue:60
+#: specialVueFakeDummyForL10nScript.js:383
+msgid "Activity per day"
+msgstr "Atividade por dia"
+
+#. TRANSLATORS src/components/WrappedStory.vue:62
+#: specialVueFakeDummyForL10nScript.js:385
+msgid "Your busiest day was {date}, with {count} actions"
+msgstr "Seu dia mais movimentado foi {date}, com {count} ações"
+
+#. TRANSLATORS src/components/WrappedStory.vue:77
+#: specialVueFakeDummyForL10nScript.js:387
+msgid "files created"
+msgstr "arquivos criados"
+
+#. TRANSLATORS src/components/WrappedStory.vue:82
+#: specialVueFakeDummyForL10nScript.js:391
+msgid "You kept coming back to"
+msgstr "Você sempre voltava para"
+
+#. TRANSLATORS src/components/WrappedStory.vue:91
+#: specialVueFakeDummyForL10nScript.js:393
+msgid "(opens in a new tab)"
+msgstr "(abre em uma nova aba)"
+
+#. TRANSLATORS src/components/WrappedStory.vue:100
+#: specialVueFakeDummyForL10nScript.js:395
+msgid "You are"
+msgstr "Você é"
+
+#. TRANSLATORS src/components/WrappedStory.vue:109
+#: specialVueFakeDummyForL10nScript.js:397
+msgid "Activity per hour of the day"
+msgstr "Atividade por hora do dia"
+
+#. TRANSLATORS src/components/WrappedStory.vue:111
+#: specialVueFakeDummyForL10nScript.js:399
+msgid ""
+"Most of your work happened around {hour}. Your busiest month was {month}."
+msgstr ""
+"A maior parte do seu trabalho aconteceu por volta das {hour}. Seu mês mais "
+"movimentado foi {month}."
+
+#. TRANSLATORS src/components/WrappedStory.vue:119
+#: specialVueFakeDummyForL10nScript.js:401
+msgid "files touched"
+msgstr "arquivos mexidos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:122
+#: specialVueFakeDummyForL10nScript.js:403
+msgid "{size} added or changed this year, {total} stored in total"
+msgstr "{size} adicionados ou alterados este ano, {total} armazenados no total"
+
+#. TRANSLATORS src/components/WrappedStory.vue:131
+#: specialVueFakeDummyForL10nScript.js:405
+msgid "shares you created"
+msgstr "compartilhamentos criados"
+
+#. TRANSLATORS src/components/WrappedStory.vue:132
+#: specialVueFakeDummyForL10nScript.js:407
+msgid "shares you received"
+msgstr "compartilhamentos recebidos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:139
+#: specialVueFakeDummyForL10nScript.js:409
+msgid "Shared most with"
+msgstr "Você mais compartilhou com"
+
+#. TRANSLATORS src/components/WrappedStory.vue:159
+#: specialVueFakeDummyForL10nScript.js:411
+msgid "Getting things done"
+msgstr "Mãos à obra"
+
+#. TRANSLATORS src/components/WrappedStory.vue:162
+#: specialVueFakeDummyForL10nScript.js:413
+msgid "tasks completed"
+msgstr "tarefas concluídas"
+
+#. TRANSLATORS src/components/WrappedStory.vue:163
+#: specialVueFakeDummyForL10nScript.js:415
+msgid "Deck cards done"
+msgstr "cartões do Deck concluídos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:164
+#: specialVueFakeDummyForL10nScript.js:417
+msgid "Deck cards created"
+msgstr "cartões do Deck criados"
+
+#. TRANSLATORS src/components/WrappedStory.vue:167
+#: specialVueFakeDummyForL10nScript.js:419
+msgid "Your busiest board"
+msgstr "Seu quadro mais movimentado"
+
+#. TRANSLATORS src/components/WrappedStory.vue:174
+#: specialVueFakeDummyForL10nScript.js:421
+msgid "The people who made your year"
+msgstr "As pessoas que marcaram o seu ano"
+
+#. TRANSLATORS src/components/WrappedStory.vue:203
+#: specialVueFakeDummyForL10nScript.js:425
+msgid "messages sent in Talk"
+msgstr "mensagens enviadas no Talk"
+
+#. TRANSLATORS src/components/WrappedStory.vue:208
+#: specialVueFakeDummyForL10nScript.js:427
+msgid "Your favourite place to chat:"
+msgstr "Seu lugar favorito para conversar:"
+
+#. TRANSLATORS src/components/WrappedStory.vue:212
+#: specialVueFakeDummyForL10nScript.js:429
+msgid "Chattiest hour: {hour}"
+msgstr "Hora mais falante: {hour}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:217
+#: specialVueFakeDummyForL10nScript.js:431
+msgid "calendar events"
+msgstr "eventos da agenda"
+
+#. TRANSLATORS src/components/WrappedStory.vue:230
+#: specialVueFakeDummyForL10nScript.js:433
+msgid "Events per month"
+msgstr "Eventos por mês"
+
+#. TRANSLATORS src/components/WrappedStory.vue:232
+#: specialVueFakeDummyForL10nScript.js:435
+msgid "Longest: {title}, {duration}"
+msgstr "O mais longo: {title}, {duration}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:238
+#: specialVueFakeDummyForL10nScript.js:437
+msgid "{month} was your busiest month"
+msgstr "{month} foi o seu mês mais movimentado"
+
+#. TRANSLATORS src/components/WrappedStory.vue:243
+#: specialVueFakeDummyForL10nScript.js:439
+msgid "photos and videos"
+msgstr "fotos e vídeos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:253
+#: specialVueFakeDummyForL10nScript.js:441
+msgid "Most of them from {month}"
+msgstr "A maioria de {month}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:259
+#: specialVueFakeDummyForL10nScript.js:443
+msgid "The faces of your year"
+msgstr "Os rostos do seu ano"
+
+#. TRANSLATORS src/components/WrappedStory.vue:293
+#: specialVueFakeDummyForL10nScript.js:447
+msgid "Around your apps"
+msgstr "Pelos seus aplicativos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:306
+#: specialVueFakeDummyForL10nScript.js:449
+msgid "contributions on GitHub"
+msgstr "contribuições no GitHub"
+
+#. TRANSLATORS src/components/WrappedStory.vue:312
+#: specialVueFakeDummyForL10nScript.js:451
+msgid "GitHub contributions per day"
+msgstr "Contribuições no GitHub por dia"
+
+#. TRANSLATORS src/components/WrappedStory.vue:320
+#: specialVueFakeDummyForL10nScript.js:455
+msgid "On the help desk"
+msgstr "No suporte"
+
+#. TRANSLATORS src/components/WrappedStory.vue:323
+#: specialVueFakeDummyForL10nScript.js:457
+msgid "of your Zammad tickets closed"
+msgstr "dos seus tickets do Zammad fechados"
+
+#. TRANSLATORS src/components/WrappedStory.vue:324
+#: specialVueFakeDummyForL10nScript.js:459
+msgid "Zammad tickets opened"
+msgstr "tickets do Zammad abertos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:330
+#: specialVueFakeDummyForL10nScript.js:461
+msgid "Did you know?"
+msgstr "Você sabia?"
+
+#. TRANSLATORS src/components/WrappedStory.vue:344
+#: specialVueFakeDummyForL10nScript.js:463
+msgid "That was {year}"
+msgstr "Assim foi {year}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:354
+#: specialVueFakeDummyForL10nScript.js:465
+msgid "{change} vs {year}"
+msgstr "{change} em relação a {year}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:359
+#: specialVueFakeDummyForL10nScript.js:467
+msgid "Calculated {date}"
+msgstr "Calculado em {date}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:366
+#: specialVueFakeDummyForL10nScript.js:469
+msgid "Share card"
+msgstr "Compartilhar cartão"
+
+#. TRANSLATORS src/components/WrappedStory.vue:369
+#: specialVueFakeDummyForL10nScript.js:471
+msgid "Recalculate"
+msgstr "Recalcular"
+
+#. TRANSLATORS src/components/WrappedStory.vue:388
+#: specialVueFakeDummyForL10nScript.js:473
+msgid "Previous slide"
+msgstr "Slide anterior"
+
+#. TRANSLATORS src/components/WrappedStory.vue:395
+#: specialVueFakeDummyForL10nScript.js:475
+msgid "Next slide"
+msgstr "Próximo slide"
+
+#. TRANSLATORS src/components/WrappedStory.vue:68
+#: specialVueFakeDummyForL10nScript.js:477
+msgid "Longest streak: %n day in a row, {start} to {end}"
+msgid_plural "Longest streak: %n days in a row, {start} to {end}"
+msgstr[0] "Maior sequência: %n dia seguido, de {start} a {end}"
+msgstr[1] "Maior sequência: %n dias seguidos, de {start} a {end}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:92
+#: specialVueFakeDummyForL10nScript.js:479
+msgid "%n edit"
+msgid_plural "%n edits"
+msgstr[0] "%n edição"
+msgstr[1] "%n edições"
+
+#. TRANSLATORS src/components/WrappedStory.vue:135
+#: specialVueFakeDummyForL10nScript.js:481
+msgid "including %n public link"
+msgid_plural "including %n public links"
+msgstr[0] "incluindo %n link público"
+msgstr[1] "incluindo %n links públicos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:195
+#: specialVueFakeDummyForL10nScript.js:485
+msgid "across %n call"
+msgid_plural "across %n calls"
+msgstr[0] "em %n chamada"
+msgstr[1] "em %n chamadas"
+
+#. TRANSLATORS src/components/WrappedStory.vue:198
+#: specialVueFakeDummyForL10nScript.js:487
+msgid "Your longest call took %n minute"
+msgid_plural "Your longest call took %n minutes"
+msgstr[0] "Sua chamada mais longa durou %n minuto"
+msgstr[1] "Sua chamada mais longa durou %n minutos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:205
+#: specialVueFakeDummyForL10nScript.js:489
+msgid "across %n conversation"
+msgid_plural "across %n conversations"
+msgstr[0] "em %n conversa"
+msgstr[1] "em %n conversas"
+
+#. TRANSLATORS src/components/WrappedStory.vue:223
+#: specialVueFakeDummyForL10nScript.js:491
+msgid "%n time"
+msgid_plural "%n times"
+msgstr[0] "%n vez"
+msgstr[1] "%n vezes"
+
+#. TRANSLATORS src/components/WrappedStory.vue:235
+#: specialVueFakeDummyForL10nScript.js:493
+msgid "Biggest: {title}, with %n person"
+msgid_plural "Biggest: {title}, with %n people"
+msgstr[0] "O maior: {title}, com %n pessoa"
+msgstr[1] "O maior: {title}, com %n pessoas"
+
+#. TRANSLATORS src/components/WrappedStory.vue:276
+#: specialVueFakeDummyForL10nScript.js:497
+msgid "country in your photos"
+msgid_plural "countries in your photos"
+msgstr[0] "país nas suas fotos"
+msgstr[1] "países nas suas fotos"
+
+#. TRANSLATORS src/components/WrappedStory.vue:277
+#: specialVueFakeDummyForL10nScript.js:499
+msgid "place in your photos"
+msgid_plural "places in your photos"
+msgstr[0] "lugar nas suas fotos"
+msgstr[1] "lugares nas suas fotos"
+
+#. TRANSLATORS src/components/YearPicker.vue:6
+#: specialVueFakeDummyForL10nScript.js:530
+msgid "Pick a year"
+msgstr "Escolha um ano"
+
+#. TRANSLATORS src/components/WrappedStory.vue:314
+#: specialVueFakeDummyForL10nScript.js:453
+msgid "Most commits in {repos}"
+msgstr "Mais commits em {repos}"
+
+#. TRANSLATORS src/components/WrappedStory.vue:287
+#: specialVueFakeDummyForL10nScript.js:445
+msgid "Favourite spots: {places}"
+msgstr "Lugares favoritos: {places}"
