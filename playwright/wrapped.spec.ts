@@ -54,3 +54,28 @@ test('the story opens and can be stepped through to the summary', async ({ page 
 
 	expect(errors).toEqual([])
 })
+
+test('the year picker switches years and stays usable during a refresh', async ({ page }) => {
+	await page.goto('apps/wrapped/')
+	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()
+	const picker = page.getByRole('navigation', { name: 'Pick a year' })
+	test.skip(!(await picker.isVisible()), 'needs a user whose first login is before this year (demo seed_lastyear.php)')
+
+	const summary = page.getByRole('heading', { name: `That was ${YEAR}` })
+	for (let i = 0; i < 20 && !(await summary.isVisible()); i++) {
+		await page.keyboard.press('ArrowRight')
+		await page.waitForTimeout(400)
+	}
+	// A slow refresh must not let another year be picked meanwhile
+	await page.route('**/api/stats/*/refresh', async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 2000))
+		await route.continue()
+	})
+	await page.getByRole('button', { name: 'Recalculate' }).click()
+	await expect(picker.getByRole('button', { name: String(YEAR - 1) })).toBeDisabled()
+	await expect(picker.getByRole('button', { name: String(YEAR - 1) })).toBeEnabled({ timeout: 30_000 })
+
+	await picker.getByRole('button', { name: String(YEAR - 1) }).click()
+	await expect(page.getByRole('heading', { name: `Your ${YEAR - 1}, wrapped` })).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('navigation', { name: 'Pick a year' }).getByRole('button', { name: String(YEAR - 1) })).toBeFocused()
+})

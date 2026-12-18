@@ -285,4 +285,35 @@ class StatsServiceTest extends TestCase {
 		$this->assertNull($calendar['mostAttendees'], 'one attendee is no crowd');
 		$this->assertStringStartsWith((string)$this->year, $calendar['busiestDay']['date']);
 	}
+
+	public function testComparesWithLastYearOnlyWhereItsDataIsComplete(): void {
+		$uid = $this->user->getUID();
+		$service = Server::get(StatsService::class);
+		$this->deleteActivity();
+		$this->share($uid, $this->friend->getUID(), 0, $this->lastYear());
+		$this->activity($uid, 'file_changed', $this->lastYear(), '/a.md');
+
+		$stats = $service->get($uid, $this->year);
+		$this->assertSame(range($this->year - 4, $this->year), $stats['years'], 'a user who never logged in gets the last 5 years');
+		$this->assertSame($this->year - 1, $stats['previous']['year']);
+		$this->assertSame(1, $stats['previous']['tiles']['shares']);
+		$this->assertNull($stats['previous']['tiles']['edited'], 'activity starts mid last year, so it may have expired');
+		$this->assertTrue($stats['activityComplete']);
+		$this->assertFalse($service->get($uid, $this->year - 1)['activityComplete']);
+
+		// activity reaching back before last year means last year's history is complete
+		$this->activity($uid, 'file_changed', (new \DateTimeImmutable(($this->year - 2) . '-12-31 12:00', new \DateTimeZone('UTC')))->getTimestamp(), '/old.md');
+		$this->assertSame(1, $service->get($uid, $this->year)['previous']['tiles']['edited']);
+
+		$this->assertSame(range($this->year - 6, $this->year), $service->get($uid, $this->year - 6)['years'], 'an older year asked for directly stays in the list');
+	}
+
+	public function testNewUsersGetNoComparisonAndOnlyTheirYears(): void {
+		$uid = $this->user->getUID();
+		Server::get(IUserConfig::class)->setValueInt($uid, 'login', 'firstLogin', $this->lastYear());
+
+		$stats = Server::get(StatsService::class)->get($uid, $this->year);
+		$this->assertSame([$this->year - 1, $this->year], $stats['years']);
+		$this->assertNull($stats['previous'], 'last year is only partly theirs');
+	}
 }

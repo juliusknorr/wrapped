@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<section class="story"
+	<section ref="root" class="story"
 		:style="{ '--hue': `${index * 38}deg` }"
 		:aria-label="t('wrapped', 'Your {year} in review', { year: stats.year })"
 		@click="onClick">
@@ -35,9 +35,19 @@
 					<h2 class="story__title">
 						{{ t('wrapped', 'Your {year}, wrapped', { year: stats.year }) }}
 					</h2>
+					<p v-if="stats.activity && !stats.activityComplete && stats.year < currentYear" class="story__caption">
+						{{ t('wrapped', 'Part of your activity from {year} has already expired, so some numbers are lower than they were.', { year: stats.year }) }}
+					</p>
 					<p class="story__hint">
 						{{ t('wrapped', 'Tap or press → to start') }}
 					</p>
+					<p v-if="refreshError" role="alert">
+						{{ refreshError }}
+					</p>
+					<YearPicker :years="stats.years"
+						:year="stats.year"
+						:disabled="refreshing"
+						@select="$emit('year', $event)" />
 				</template>
 
 				<template v-else-if="slide === 'days' && activity">
@@ -52,6 +62,12 @@
 						{{ t('wrapped', 'Your busiest day was {date}, with {count} actions', {
 							date: formatDate(activity.busiestDay.date),
 							count: activity.busiestDay.count,
+						}) }}
+					</p>
+					<p v-if="activity.longestStreak && activity.longestStreak.days > 1" class="story__caption">
+						{{ n('wrapped', 'Longest streak: %n day in a row, {start} to {end}', 'Longest streak: %n days in a row, {start} to {end}', activity.longestStreak.days, {
+							start: formatDate(activity.longestStreak.start),
+							end: formatDate(activity.longestStreak.end),
 						}) }}
 					</p>
 				</template>
@@ -254,15 +270,33 @@
 					</p>
 				</template>
 
+				<template v-else-if="slide === 'facts'">
+					<p class="story__kicker">
+						{{ t('wrapped', 'Did you know?') }}
+					</p>
+					<ul class="story__facts" role="list">
+						<li v-for="(fact, i) in facts"
+							:key="fact.id"
+							:style="{ animationDelay: `${300 + i * 200}ms` }">
+							{{ factText(fact) }}
+						</li>
+					</ul>
+				</template>
+
 				<template v-else-if="slide === 'summary'">
 					<ConfettiBurst />
 					<h2 class="story__title">
 						{{ t('wrapped', 'That was {year}', { year: stats.year }) }}
 					</h2>
 					<ul class="story__tiles">
-						<li v-for="tile in tiles" :key="tile.label">
+						<li v-for="tile in tiles" :key="tile.key">
 							<strong>{{ tile.value }}</strong>
 							<span>{{ tile.label }}</span>
+							<span v-if="tile.change !== null && stats.previous"
+								class="story__change"
+								:class="{ 'story__change--down': tile.change < 0 }">
+								{{ t('wrapped', '{change} vs {year}', { change: formatChange(tile.change, locale), year: stats.previous.year }) }}
+							</span>
 						</li>
 					</ul>
 					<p class="story__hint">
@@ -274,6 +308,10 @@
 					<p v-if="refreshError" role="alert">
 						{{ refreshError }}
 					</p>
+					<YearPicker :years="stats.years"
+						:year="stats.year"
+						:disabled="refreshing"
+						@select="$emit('year', $event)" />
 				</template>
 			</div>
 		</Transition>
@@ -305,16 +343,17 @@ import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { buildSlides, flag, formatBytes, formatDuration, persona, type Stats } from '../slides.ts'
+import { buildSlides, flag, formatBytes, formatChange, formatDuration, funFacts, persona, type FunFact, type Stats, type TileKey, yearChange } from '../slides.ts'
 import AnimatedBackdrop from './AnimatedBackdrop.vue'
 import BarChart from './BarChart.vue'
 import BigNumber from './BigNumber.vue'
 import CategoryBars from './CategoryBars.vue'
 import ConfettiBurst from './ConfettiBurst.vue'
 import YearHeatmap from './YearHeatmap.vue'
+import YearPicker from './YearPicker.vue'
 
-const props = defineProps<{ stats: Stats, refreshing: boolean, refreshError: string }>()
-defineEmits<{ refresh: [] }>()
+const props = defineProps<{ stats: Stats, refreshing: boolean, refreshError: string, focusPicker?: boolean }>()
+defineEmits<{ refresh: [], year: [year: number] }>()
 
 // Material Design Icons paths, inlined instead of adding an icon package for two arrows
 const mdiChevronLeft = 'M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z'
@@ -329,6 +368,21 @@ const slide = computed(() => slides.value[index.value])
 const activity = computed(() => props.stats.activity)
 const talk = computed(() => props.stats.talk)
 const calendar = computed(() => props.stats.calendar)
+const currentYear = new Date().getFullYear()
+const facts = computed(() => funFacts(props.stats))
+const weekdayNames = Array.from({ length: 7 }, (_, d) => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + d)))
+
+function factText(fact: FunFact): string {
+	switch (fact.id) {
+	case 'share-of-year':
+		return t('wrapped', 'You showed up on {percent}% of all days this year.', { percent: fact.percent })
+	case 'movies':
+		return n('wrapped', 'You spent %n hour in calls, that is {movies} movies back to back.', 'You spent %n hours in calls, that is {movies} movies back to back.', fact.hours, { movies: fact.movies })
+	case 'weekday':
+		return t('wrapped', 'Your most productive day of the week: {weekday}.', { weekday: weekdayNames[fact.weekday] })
+	}
+}
+
 
 const months = (month: 'short' | 'long') => Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(locale, { month, timeZone: 'UTC' }).format(Date.UTC(2000, m, 1)))
 const monthLabels = months('short')
@@ -377,20 +431,21 @@ const categoryRows = computed(() => Object.entries(props.stats.files.categories)
 
 const tiles = computed(() => {
 	const number = new Intl.NumberFormat(locale)
-	const { activity, sharing, talk, calendar, photos } = props.stats
-	return [
-		[activity?.activeDays, t('wrapped', 'active days')],
-		[activity?.edited, t('wrapped', 'edits saved')],
-		[sharing.created, t('wrapped', 'shares')],
-		[talk?.total, t('wrapped', 'messages')],
-		[props.stats.calls?.minutes, t('wrapped', 'minutes in calls')],
-		[(activity?.tasksCompleted ?? 0) + (activity?.deck?.cardsDone ?? 0), t('wrapped', 'things done')],
-		[countries.value.length, t('wrapped', 'countries')],
-		[calendar?.total, t('wrapped', 'events')],
-		[photos.total, t('wrapped', 'photos')],
+	const { activity, sharing, talk, calendar, photos, previous } = props.stats
+	const rows: [TileKey, number | undefined, string][] = [
+		['activeDays', activity?.activeDays, t('wrapped', 'active days')],
+		['edited', activity?.edited, t('wrapped', 'edits saved')],
+		['shares', sharing.created, t('wrapped', 'shares')],
+		['messages', talk?.total, t('wrapped', 'messages')],
+		['callMinutes', props.stats.calls?.minutes, t('wrapped', 'minutes in calls')],
+		['done', (activity?.tasksCompleted ?? 0) + (activity?.deck?.cardsDone ?? 0), t('wrapped', 'things done')],
+		['countries', countries.value.length, t('wrapped', 'countries')],
+		['events', calendar?.total, t('wrapped', 'events')],
+		['photos', photos.total, t('wrapped', 'photos')],
 	]
-		.filter((tile): tile is [number, string] => typeof tile[0] === 'number' && tile[0] > 0)
-		.map(([value, label]) => ({ value: number.format(value), label }))
+	return rows
+		.filter((row): row is [TileKey, number, string] => typeof row[1] === 'number' && row[1] > 0)
+		.map(([key, value, label]) => ({ key, value: number.format(value), label, change: yearChange(value, previous?.tiles[key], props.stats.year) }))
 })
 
 function go(step: number) {
@@ -416,7 +471,14 @@ function onKey(event: KeyboardEvent) {
 		go(-1)
 	}
 }
-onMounted(() => window.addEventListener('keydown', onKey))
+const root = ref<HTMLElement | null>(null)
+onMounted(() => {
+	window.addEventListener('keydown', onKey)
+	// After picking a year the old story is gone, keep keyboard users on the picker
+	if (props.focusPicker) {
+		root.value?.querySelector<HTMLElement>('[aria-current="true"]')?.focus()
+	}
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
@@ -631,6 +693,40 @@ a.story__ranking-name {
 	backdrop-filter: blur(8px);
 }
 
+.story__change {
+	align-self: flex-start;
+	margin-top: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 22%);
+	font-size: 0.85rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.story__change--down {
+	background: rgb(0 0 0 / 22%);
+}
+
+.story__facts {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	max-width: 32em;
+	margin: 0;
+	list-style: none;
+	font-size: clamp(1.25rem, 3vw, 1.75rem);
+	font-weight: 600;
+}
+
+.story__facts li {
+	padding: 20px 24px;
+	border-radius: 20px;
+	background: rgb(255 255 255 / 14%);
+	backdrop-filter: blur(8px);
+	animation: pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+
 .story__tiles strong {
 	font-size: 2.75rem;
 	font-weight: 800;
@@ -680,6 +776,7 @@ a.story__ranking-name {
 	.story__people li,
 	.story__flags li,
 	.story__ranking li,
+	.story__facts li,
 	.story__months li {
 		animation: none;
 	}

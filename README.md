@@ -14,7 +14,7 @@ Each slide only shows up when there is something to tell, so a quiet year still 
 
 | Slide | What it shows | Needs |
 | --- | --- | --- |
-| Active days | A heatmap of every day you were active, your busiest day | Activity |
+| Active days | A heatmap of every day you were active, your busiest day and longest streak | Activity |
 | Files | Files created and edits saved, your 3 most edited files | Activity |
 | Rhythm | Your hour of the day: early bird, daytime hero, evening regular or night owl | Activity |
 | File types | Documents, spreadsheets, images and more that you added or changed, storage used | |
@@ -26,7 +26,8 @@ Each slide only shows up when there is something to tell, so a quiet year still 
 | Calendar | Events, your most frequent ones (every repeat counts), the longest and the biggest | Calendar |
 | Photos | Photos and videos, one for every month | Photos, for the date taken |
 | Places | Countries as flags and your favourite spots | Photos with places |
-| Summary | The year in numbers | |
+| Fun facts | How much of the year you showed up, your calls in movies, your most productive weekday | Activity, Talk |
+| Summary | The year in numbers, with the change against last year | |
 
 | | |
 | --- | --- |
@@ -35,7 +36,7 @@ Each slide only shows up when there is something to tell, so a quiet year still 
 
 ![Summary slide: the year in numbers](screenshots/summary.jpg)
 
-Step through with the arrow keys, the buttons, or by tapping: the left third of the screen goes back, the rest goes forward. The slowly moving background stays still when your system asks for reduced motion.
+Look back at earlier years with the year picker on the first and last slide. Step through with the arrow keys, the buttons, or by tapping: the left third of the screen goes back, the rest goes forward. The slowly moving background stays still when your system asks for reduced motion.
 
 ## Privacy
 
@@ -58,7 +59,7 @@ Then open Wrapped from the app menu.
 
 ## Known limits
 
-- Activity keeps 365 days of history by default (`activity_expire_days`), so earlier years may be incomplete
+- Activity keeps 365 days of history by default (`activity_expire_days`), so earlier years may be incomplete. Wrapped says so on those years and leaves activity numbers out of the comparison with last year
 - File types count files changed this year, not only the ones created this year
 - Countries and flags need Photos 36 or newer. Older versions show place names only
 

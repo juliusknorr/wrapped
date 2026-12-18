@@ -48,4 +48,15 @@ class TimelineTest extends TestCase {
 		$this->assertNull($stats['busiestMonth']);
 		$this->assertNull($stats['peakHour']);
 	}
+
+	public function testFindsTheEarliestLongestStreakAcrossMonths(): void {
+		$utc = new \DateTimeZone('UTC');
+		$timeline = new Timeline($utc);
+		foreach (['2026-01-30', '2026-01-31', '2026-02-01', '2026-02-03', '2026-06-01', '2026-06-02', '2026-06-03', '2026-06-03'] as $day) {
+			$timeline->add((new \DateTimeImmutable("$day 12:00", $utc))->getTimestamp());
+		}
+
+		$this->assertSame(['days' => 3, 'start' => '2026-01-30', 'end' => '2026-02-01'], $timeline->toArray()['longestStreak']);
+		$this->assertNull((new Timeline($utc))->toArray()['longestStreak']);
+	}
 }

@@ -11,6 +11,7 @@ export interface Timeline {
 	weekdays: number[]
 	hours: number[]
 	busiestDay: { date: string, count: number } | null
+	longestStreak: { days: number, start: string, end: string } | null
 	busiestMonth: number | null
 	peakHour: number | null
 }
@@ -21,10 +22,15 @@ export interface Person {
 	shares: number
 }
 
+export type TileKey = 'activeDays' | 'edited' | 'shares' | 'messages' | 'callMinutes' | 'done' | 'countries' | 'events' | 'photos'
+
 export interface Stats {
 	year: number
 	generatedAt: number
 	timezone: string
+	years: number[]
+	activityComplete: boolean
+	previous: { year: number, tiles: Record<TileKey, number | null> } | null
 	activity: (Timeline & {
 		created: number
 		edited: number
@@ -70,7 +76,7 @@ export interface Stats {
 	}
 }
 
-export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'done' | 'sharing' | 'people' | 'talk' | 'calls' | 'calendar' | 'photos' | 'places' | 'summary'
+export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'done' | 'sharing' | 'people' | 'talk' | 'calls' | 'calendar' | 'photos' | 'places' | 'facts' | 'summary'
 
 /**
  * The slides worth showing: a slide is skipped when its app is off or it has
@@ -93,9 +99,69 @@ export function buildSlides(stats: Stats): SlideId[] {
 		['calendar', (calendar?.total ?? 0) > 0],
 		['photos', photos.total > 0],
 		['places', photos.placeCount > 0],
+		['facts', funFacts(stats).length > 0],
 		['summary', true],
 	]
 	return slides.filter(([, show]) => show).map(([id]) => id)
+}
+
+export type FunFact =
+	| { id: 'share-of-year', percent: number }
+	| { id: 'movies', hours: number, movies: number }
+	| { id: 'weekday', weekday: number }
+
+/** Days of the year that have passed, so the running year is not measured against all 365 */
+export function daysSoFar(year: number, now = new Date()): number {
+	const end = year < now.getFullYear() ? new Date(year + 1, 0, 1) : now
+	return Math.max(1, Math.ceil((end.getTime() - new Date(year, 0, 1).getTime()) / 86_400_000))
+}
+
+/** Facts worth a smile; each only when its number is big enough to be fun */
+export function funFacts(stats: Stats, now = new Date()): FunFact[] {
+	const facts: FunFact[] = []
+	const { activity, calls } = stats
+	if (activity && activity.activeDays > 0) {
+		const percent = Math.round(activity.activeDays / daysSoFar(stats.year, now) * 100)
+		if (percent >= 10) {
+			facts.push({ id: 'share-of-year', percent: Math.min(percent, 100) })
+		}
+	}
+	if (calls && calls.minutes >= 240) {
+		facts.push({ id: 'movies', hours: Math.round(calls.minutes / 60), movies: Math.round(calls.minutes / 120) })
+	}
+	if (activity && activity.total >= 20) {
+		facts.push({ id: 'weekday', weekday: activity.weekdays.indexOf(Math.max(...activity.weekdays)) })
+	}
+	return facts
+}
+
+/** Whole percent change against last year, null when there is nothing to compare with */
+export function percentChange(value: number, previous: number | null | undefined): number | null {
+	if (previous === null || previous === undefined || previous <= 0) {
+		return null
+	}
+	// || 0 turns a rounded -0 into 0
+	return Math.round((value - previous) / previous * 100) || 0
+}
+
+/**
+ * Change against last year. The running year is projected to a full year from its pace so far,
+ * and not compared at all in its first 90 days, when there is too little to go on.
+ */
+export function yearChange(value: number, previous: number | null | undefined, year: number, now = new Date()): number | null {
+	if (year < now.getFullYear()) {
+		return percentChange(value, previous)
+	}
+	const days = daysSoFar(year, now)
+	return days < 90 ? null : percentChange(value * daysSoFar(year, new Date(year + 1, 0, 1)) / days, previous)
+}
+
+/** "+23%" for a change, "4×" once it grew threefold or more, where percentages stop meaning much */
+export function formatChange(change: number, locale?: string): string {
+	if (change >= 200) {
+		return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(change / 100 + 1)}×`
+	}
+	return new Intl.NumberFormat(locale, { style: 'percent', signDisplay: 'exceptZero' }).format(change / 100)
 }
 
 export type Persona = 'early-bird' | 'daytime' | 'evening' | 'night-owl'

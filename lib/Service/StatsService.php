@@ -41,7 +41,7 @@ class StatsService {
 	/** The running year keeps changing, so its cached stats expire */
 	private const CURRENT_YEAR_TTL = 86400;
 	/** Bump when the stats shape changes, so older cached stats are recomputed */
-	public const FORMAT = 3;
+	public const FORMAT = 4;
 
 	public function __construct(
 		private IDBConnection $db,
@@ -54,7 +54,66 @@ class StatsService {
 	) {
 	}
 
+	/**
+	 * A year's stats plus the years to pick from and last year's numbers to compare with.
+	 * Neither is cached with the year: they depend on other years.
+	 */
 	public function get(string $userId, int $year, bool $refresh = false): array {
+		$stats = $this->load($userId, $year, $refresh);
+		$timezone = $this->dateTimeZone->getTimeZone(false, $userId);
+		$firstLogin = $this->userManager->get($userId)?->getFirstLogin() ?? -1;
+		$currentYear = (int)(new \DateTimeImmutable('now', $timezone))->format('Y');
+		$firstYear = $firstLogin > 0 ? (int)(new \DateTimeImmutable('@' . $firstLogin))->setTimezone($timezone)->format('Y') : $currentYear - 4;
+		$stats['years'] = range(min($year, max($firstYear, $currentYear - 4)), $currentYear);
+
+		$oldestActivity = $this->oldestActivity($userId);
+		$stats['activityComplete'] = $oldestActivity <= (new \DateTimeImmutable("$year-01-01 00:00:00", $timezone))->getTimestamp();
+		$previousStart = (new \DateTimeImmutable(($year - 1) . '-01-01 00:00:00', $timezone))->getTimestamp();
+		// Unknown first logins (0, -1) predate Nextcloud 31 and so any recent year
+		$stats['previous'] = $firstLogin <= $previousStart
+			? $this->comparison($this->load($userId, $year - 1, false), $oldestActivity <= $previousStart)
+			: null;
+		return $stats;
+	}
+
+	/**
+	 * The summary numbers of a year. Activity based ones are null when that year's activity already expired.
+	 *
+	 * @return array{year: int, tiles: array<string, ?int>}
+	 */
+	private function comparison(array $stats, bool $activityComplete): array {
+		/** @var ?array{activeDays: int, edited: int, tasksCompleted: int, deck: ?array{cardsDone: int}} $activity */
+		$activity = $activityComplete ? $stats['activity'] : null;
+		return [
+			'year' => $stats['year'],
+			'tiles' => [
+				'activeDays' => $activity['activeDays'] ?? null,
+				'edited' => $activity['edited'] ?? null,
+				'callMinutes' => $activityComplete ? ($stats['calls']['minutes'] ?? null) : null,
+				'done' => $activity === null ? null : $activity['tasksCompleted'] + ($activity['deck']['cardsDone'] ?? 0),
+				'shares' => $stats['sharing']['created'],
+				'messages' => $stats['talk']['total'] ?? null,
+				'countries' => count($stats['photos']['countries']),
+				'events' => $stats['calendar']['total'],
+				'photos' => $stats['photos']['total'],
+			],
+		];
+	}
+
+	/** PHP_INT_MAX without any activity. Served by activity_user_time */
+	private function oldestActivity(string $userId): int {
+		if (!$this->db->tableExists('activity')) {
+			return PHP_INT_MAX;
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->min('timestamp'))
+			->from('activity')
+			->where($qb->expr()->eq('affecteduser', $qb->createNamedParameter($userId)));
+		$oldest = $qb->executeQuery()->fetchOne();
+		return $oldest === null || $oldest === false ? PHP_INT_MAX : (int)$oldest;
+	}
+
+	private function load(string $userId, int $year, bool $refresh): array {
 		$key = 'stats_' . $year;
 		if (!$refresh) {
 			$cached = $this->userConfig->getValueString($userId, Application::APP_ID, $key, '', true);

@@ -49,7 +49,7 @@ class Timeline {
 	}
 
 	/**
-	 * @return array{total: int, activeDays: int, days: array<string, int>, months: array<int, int>, weekdays: array<int, int>, hours: array<int, int>, busiestDay: ?array{date: string, count: int}, busiestMonth: ?int, peakHour: ?int}
+	 * @return array{total: int, activeDays: int, days: array<string, int>, months: array<int, int>, weekdays: array<int, int>, hours: array<int, int>, busiestDay: ?array{date: string, count: int}, longestStreak: ?array{days: int, start: string, end: string}, busiestMonth: ?int, peakHour: ?int}
 	 */
 	public function toArray(): array {
 		ksort($this->days);
@@ -67,9 +67,32 @@ class Timeline {
 			'weekdays' => $this->weekdays,
 			'hours' => $this->hours,
 			'busiestDay' => $busiestDay,
+			'longestStreak' => $this->longestStreak(),
 			'busiestMonth' => $this->total > 0 ? self::argmax($this->months) : null,
 			'peakHour' => $this->total > 0 ? self::argmax($this->hours) : null,
 		];
+	}
+
+	/**
+	 * The earliest longest run of consecutive active days, days sorted ascending
+	 *
+	 * @return ?array{days: int, start: string, end: string}
+	 */
+	private function longestStreak(): ?array {
+		$best = null;
+		$start = null;
+		$previous = null;
+		foreach (array_keys($this->days) as $day) {
+			if ($previous === null || (new \DateTimeImmutable($previous))->modify('+1 day')->format('Y-m-d') !== $day) {
+				$start = $day;
+			}
+			$length = (new \DateTimeImmutable((string)$start))->diff(new \DateTimeImmutable($day))->days + 1;
+			if ($best === null || $length > $best['days']) {
+				$best = ['days' => $length, 'start' => (string)$start, 'end' => $day];
+			}
+			$previous = $day;
+		}
+		return $best;
 	}
 
 	/**

@@ -6,10 +6,13 @@
 	<NcContent app-name="wrapped">
 		<NcAppContent>
 			<WrappedStory v-if="stats"
+				:key="stats.year"
 				:stats="stats"
 				:refreshing="loading"
 				:refresh-error="refreshError"
-				@refresh="load(true)" />
+				:focus-picker="switched"
+				@refresh="load(year, true)"
+				@year="pick" />
 			<NcEmptyContent v-else-if="error"
 				:name="t('wrapped', 'Your year could not be loaded')"
 				:description="error" />
@@ -36,29 +39,49 @@ import { onMounted, ref } from 'vue'
 import type { Stats } from './slides.ts'
 import WrappedStory from './components/WrappedStory.vue'
 
-const year = new Date().getFullYear()
+const year = ref(new Date().getFullYear())
 const stats = ref<Stats | null>(null)
 const error = ref('')
 const loading = ref(false)
 const refreshError = ref('')
+const switched = ref(false)
+let latest = 0
 
-async function load(refresh: boolean) {
+/** Only the newest request may change what is shown, so a slow reply cannot bring back another year */
+async function load(target: number, refresh: boolean) {
+	const request = ++latest
 	loading.value = true
 	refreshError.value = ''
 	try {
-		const url = generateUrl('/apps/wrapped/api/stats/{year}' + (refresh ? '/refresh' : ''), { year })
+		const url = generateUrl('/apps/wrapped/api/stats/{year}' + (refresh ? '/refresh' : ''), { year: target })
 		const response = refresh ? await axios.post(url) : await axios.get(url)
-		stats.value = response.data
+		if (request === latest) {
+			year.value = target
+			stats.value = response.data
+		}
 	} catch (e) {
+		if (request !== latest) {
+			return
+		}
 		if (refresh) {
 			refreshError.value = t('wrapped', 'Recalculating failed, try again later.')
+		} else if (stats.value) {
+			refreshError.value = t('wrapped', 'Loading {year} failed, try again later.', { year: target })
 		} else {
 			error.value = (e as Error).message
 		}
 	} finally {
-		loading.value = false
+		if (request === latest) {
+			loading.value = false
+		}
 	}
 }
 
-onMounted(() => load(false))
+function pick(target: number) {
+	switched.value = true
+	load(target, false)
+}
+
+onMounted(() => load(year.value, false))
+
 </script>

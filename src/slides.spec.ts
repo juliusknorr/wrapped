@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { buildSlides, flag, formatBytes, formatDuration, persona, type Stats, type Timeline } from './slides.ts'
+import { buildSlides, daysSoFar, yearChange, flag, formatBytes, formatChange, formatDuration, funFacts, percentChange, persona, type Stats, type Timeline } from './slides.ts'
 
 const empty: Timeline = {
 	total: 0,
@@ -14,6 +14,7 @@ const empty: Timeline = {
 	weekdays: Array(7).fill(0),
 	hours: Array(24).fill(0),
 	busiestDay: null,
+	longestStreak: null,
 	busiestMonth: null,
 	peakHour: null,
 }
@@ -23,6 +24,9 @@ function stats(overrides: Partial<Stats> = {}): Stats {
 		year: 2026,
 		generatedAt: 0,
 		timezone: 'UTC',
+		years: [2026],
+		activityComplete: true,
+		previous: null,
 		activity: null,
 		calls: null,
 		people: [],
@@ -96,5 +100,61 @@ describe('formatDuration', () => {
 		expect(formatDuration(1440 + 60, 'en')).toBe('25 hours')
 		expect(formatDuration(90, 'en')).toBe('1.5 hours')
 		expect(formatDuration(45, 'en')).toBe('45 minutes')
+	})
+})
+
+describe('funFacts', () => {
+	const now = new Date(2026, 11, 31, 12)
+	const activity = (activeDays: number, total: number, weekdays = Array(7).fill(0)) => ({ ...empty, activeDays, total, weekdays, created: 0, edited: 0, deleted: 0, topEdited: [], tasksCompleted: 0, deck: null })
+
+	it('shares facts only when their numbers are big enough', () => {
+		expect(funFacts(stats({ activity: activity(30, 19), calls: { count: 2, minutes: 239, longestMinutes: 120, people: {} } }), now)).toEqual([])
+	})
+
+	it('turns activity and calls into facts', () => {
+		const weekdays = [1, 2, 9, 3, 1, 0, 4]
+		expect(funFacts(stats({ activity: activity(183, 40, weekdays), calls: { count: 20, minutes: 1620, longestMinutes: 90, people: {} } }), now)).toEqual([
+			{ id: 'share-of-year', percent: 50 },
+			{ id: 'movies', hours: 27, movies: 14 },
+			{ id: 'weekday', weekday: 2 },
+		])
+	})
+
+	it('measures the running year against the days so far', () => {
+		expect(daysSoFar(2026, new Date(2026, 0, 31, 12))).toBe(31)
+		expect(daysSoFar(2024, now)).toBe(366)
+		expect(funFacts(stats({ activity: activity(10, 10) }), new Date(2026, 0, 31, 12))).toEqual([{ id: 'share-of-year', percent: 32 }])
+	})
+})
+
+describe('percentChange', () => {
+	it('compares with last year when there is something to compare', () => {
+		expect(percentChange(123, 100)).toBe(23)
+		expect(percentChange(50, 100)).toBe(-50)
+		expect(percentChange(5, 0)).toBeNull()
+		expect(percentChange(5, null)).toBeNull()
+	})
+})
+
+describe('formatChange', () => {
+	it('uses percent for modest changes and a multiplier for big jumps', () => {
+		expect(formatChange(23, 'en')).toBe('+23%')
+		expect(formatChange(-50, 'en')).toBe('-50%')
+		expect(formatChange(0, 'en')).toBe('0%')
+		expect(formatChange(199, 'en')).toBe('+199%')
+		expect(formatChange(6300, 'en')).toBe('64×')
+		expect(formatChange(250, 'en')).toBe('3.5×')
+	})
+})
+
+describe('yearChange', () => {
+	it('compares past years as they are', () => {
+		expect(yearChange(120, 100, 2025, new Date(2026, 5, 1))).toBe(20)
+	})
+
+	it('projects the running year from its pace and waits for enough of it', () => {
+		// 2 July 2026 is day 183 of 365: half a year of 50 projects to 100
+		expect(yearChange(50, 100, 2026, new Date(2026, 6, 2, 12))).toBe(0)
+		expect(yearChange(50, 100, 2026, new Date(2026, 2, 1))).toBeNull()
 	})
 })
