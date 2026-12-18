@@ -18,6 +18,12 @@ use OCP\Files\IRootFolder;
 use OCP\IDateTimeZone;
 use OCP\IDBConnection;
 use OCP\IUserManager;
+use Sabre\VObject\Component;
+use Sabre\VObject\Component\VCalendar;
+use Sabre\VObject\Property\ICalendar\DateTime;
+use Sabre\VObject\Property\ICalendar\Duration;
+use Sabre\VObject\Reader;
+use Sabre\VObject\Settings;
 
 /**
  * Computes one user's year from tables other apps own, then caches the result.
@@ -32,11 +38,10 @@ class StatsService {
 	private const PHOTO_DATE_KEY = 'photos-original_date_time';
 	private const PHOTO_PLACE_KEY = 'photos-place';
 	private const PHOTO_COUNTRY_KEY = 'photos-place-country';
-	private const PHOTO_SAMPLES = 9;
 	/** The running year keeps changing, so its cached stats expire */
 	private const CURRENT_YEAR_TTL = 86400;
 	/** Bump when the stats shape changes, so older cached stats are recomputed */
-	public const FORMAT = 2;
+	public const FORMAT = 3;
 
 	public function __construct(
 		private IDBConnection $db,
@@ -198,6 +203,7 @@ class StatsService {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('file')
 			->selectAlias($qb->func()->count('activity_id'), 'edits')
+			->selectAlias($qb->func()->max('object_id'), 'file_id')
 			->from('activity')
 			->where($qb->expr()->eq('affecteduser', $qb->createNamedParameter($userId)))
 			->andWhere($qb->expr()->eq('user', $qb->createNamedParameter($userId)))
@@ -207,15 +213,17 @@ class StatsService {
 			->andWhere($qb->expr()->neq('file', $qb->createNamedParameter('')))
 			->groupBy('file')
 			->orderBy('edits', 'DESC')
-			->setMaxResults(1);
-		$top = $qb->executeQuery()->fetch();
-		$mostEdited = $top === false ? null : ['name' => basename((string)$top['file']), 'edits' => (int)$top['edits']];
+			->setMaxResults(3);
+		$topEdited = array_map(
+			fn (array $row): array => ['name' => basename((string)$row['file']), 'edits' => (int)$row['edits'], 'fileId' => (int)$row['file_id']],
+			$qb->executeQuery()->fetchAll(),
+		);
 
 		return $timeline->toArray() + [
 			'created' => $types['file_created'] ?? 0,
 			'edited' => $types['file_changed'] ?? 0,
 			'deleted' => $types['file_deleted'] ?? 0,
-			'mostEdited' => $mostEdited,
+			'topEdited' => $topEdited,
 			'tasksCompleted' => ($types['calendar_todo'] ?? 0) > 0 ? $this->tasksCompleted($userId, $start, $end) : 0,
 			'deck' => ($types['deck'] ?? 0) > 0 ? $this->deck($userId, $start, $end) : null,
 		];
@@ -479,12 +487,14 @@ class StatsService {
 	}
 
 	/**
-	 * Events in the user's own calendars that start this year.
-	 * ponytail: a recurring series counts once, in the year it started.
+	 * Event occurrences in the user's own calendars this year: a repeating
+	 * series counts every time it happens inside the year.
+	 * ponytail: parses every event of the year in PHP, fine for thousands; for
+	 * huge calendars read titles from calendarobjects_props and expand only series
 	 */
 	private function calendar(string $userId, int $start, int $end, \DateTimeZone $timezone): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('o.firstoccurence')
+		$qb->select('o.calendardata')
 			->from('calendarobjects', 'o')
 			->innerJoin('o', 'calendars', 'c', $qb->expr()->eq('c.id', 'o.calendarid'))
 			->where($qb->expr()->eq('c.principaluri', $qb->createNamedParameter('principals/users/' . $userId)))
@@ -492,16 +502,89 @@ class StatsService {
 			->andWhere($qb->expr()->eq('o.componenttype', $qb->createNamedParameter('VEVENT')))
 			->andWhere($qb->expr()->isNull('o.deleted_at'))
 			->andWhere($qb->expr()->isNull('c.deleted_at'))
-			->andWhere($qb->expr()->gte('o.firstoccurence', $qb->createNamedParameter($start, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->lt('o.firstoccurence', $qb->createNamedParameter($end, IQueryBuilder::PARAM_INT)));
+			->andWhere($qb->expr()->lt('o.firstoccurence', $qb->createNamedParameter($end, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->orX(
+				$qb->expr()->gte('o.lastoccurence', $qb->createNamedParameter($start, IQueryBuilder::PARAM_INT)),
+				$qb->expr()->isNull('o.lastoccurence'),
+			));
 
 		$timeline = new Timeline($timezone);
+		$titles = [];
+		$longest = null;
+		$mostAttendees = null;
+		$yearStart = new \DateTimeImmutable('@' . $start);
+		$yearEnd = new \DateTimeImmutable('@' . $end);
+		// Sabre counts repeats from the series start, so a daily standup since 2015 would pass its default 3500
+		// ponytail: an hourly series running for decades still hits this cap and is skipped
+		$maxRecurrences = Settings::$maxRecurrences;
+		Settings::$maxRecurrences = 100_000;
 		$result = $qb->executeQuery();
-		while ($row = $result->fetch()) {
-			$timeline->add((int)$row['firstoccurence']);
+		try {
+			while ($row = $result->fetch()) {
+				$data = is_resource($row['calendardata']) ? (string)stream_get_contents($row['calendardata']) : (string)$row['calendardata'];
+				try {
+					$calendar = Reader::read($data);
+					if (!$calendar instanceof VCalendar) {
+						continue;
+					}
+					$calendar = $calendar->expand($yearStart, $yearEnd, $timezone);
+				} catch (\Throwable) {
+					continue;
+				}
+				foreach ($calendar->select('VEVENT') as $event) {
+					$dtStart = $event->__get('DTSTART');
+					if (!$dtStart instanceof DateTime || strtoupper((string)$event->__get('STATUS')) === 'CANCELLED') {
+						continue;
+					}
+					$eventStart = $dtStart->getDateTime($timezone);
+					// expand() also returns occurrences that started last year and run into this one
+					if ($eventStart < $yearStart) {
+						continue;
+					}
+					$timeline->add($eventStart->getTimestamp());
+					$title = trim((string)$event->__get('SUMMARY'));
+					if ($title === '') {
+						continue;
+					}
+					$titles[$title] = ($titles[$title] ?? 0) + 1;
+					$minutes = (int)round(($this->eventEnd($event, $eventStart, $timezone)->getTimestamp() - $eventStart->getTimestamp()) / 60);
+					if ($minutes > ($longest['minutes'] ?? 0)) {
+						$longest = ['title' => $title, 'minutes' => $minutes];
+					}
+					$attendees = count($event->select('ATTENDEE'));
+					if ($attendees >= 2 && $attendees > ($mostAttendees['attendees'] ?? 0)) {
+						$mostAttendees = ['title' => $title, 'attendees' => $attendees];
+					}
+				}
+			}
+		} finally {
+			$result->closeCursor();
+			Settings::$maxRecurrences = $maxRecurrences;
 		}
-		$result->closeCursor();
-		return $timeline->toArray();
+		arsort($titles);
+		$topEvents = [];
+		// Titles like "2026" become int keys
+		foreach (array_slice($titles, 0, 3, true) as $title => $count) {
+			$topEvents[] = ['title' => strval($title), 'count' => $count];
+		}
+
+		return $timeline->toArray() + [
+			'topEvents' => $topEvents,
+			'longest' => $longest,
+			'mostAttendees' => $mostAttendees,
+		];
+	}
+
+	private function eventEnd(Component $event, \DateTimeImmutable $start, \DateTimeZone $timezone): \DateTimeImmutable {
+		$end = $event->select('DTEND')[0] ?? null;
+		if ($end instanceof DateTime) {
+			return $end->getDateTime($timezone);
+		}
+		$duration = $event->select('DURATION')[0] ?? null;
+		if ($duration instanceof Duration) {
+			return $start->add($duration->getDateInterval());
+		}
+		return $start;
 	}
 
 	/**
@@ -515,7 +598,7 @@ class StatsService {
 			fn (string $part): bool => $this->mimeTypeLoader->exists($part),
 		));
 		$timeline = new Timeline($timezone);
-		$samples = array_fill(0, 12, []);
+		$samples = [];
 		if ($parts === []) {
 			return $timeline->toArray() + ['samples' => [], 'countries' => [], 'placeCount' => 0, 'topPlaces' => []];
 		}
@@ -561,9 +644,7 @@ class StatsService {
 		$result = $qb->executeQuery();
 		while ($row = $result->fetch()) {
 			$month = $timeline->add((int)($row['meta_value_int'] ?? $row['mtime']));
-			if (count($samples[$month]) < self::PHOTO_SAMPLES) {
-				$samples[$month][] = (int)$row['fileid'];
-			}
+			$samples[$month] ??= (int)$row['fileid'];
 			if ($row['place'] !== null && $row['place'] !== '') {
 				$places[$row['place']] = ($places[$row['place']] ?? 0) + 1;
 			}
@@ -577,11 +658,24 @@ class StatsService {
 
 		$stats = $timeline->toArray();
 		return $stats + [
-			'samples' => $stats['busiestMonth'] === null ? [] : $samples[$stats['busiestMonth']],
+			'samples' => $this->monthSamples($samples),
 			// Only Photos 36+ stores the country, older versions just the place name
 			'countries' => $countries,
 			'placeCount' => count($places),
 			'topPlaces' => array_slice($places, 0, 5, true),
 		];
+	}
+
+	/**
+	 * @param array<int, int> $samples month => file id
+	 * @return list<array{month: int, fileId: int}>
+	 */
+	private function monthSamples(array $samples): array {
+		ksort($samples);
+		$list = [];
+		foreach ($samples as $month => $fileId) {
+			$list[] = ['month' => $month, 'fileId' => $fileId];
+		}
+		return $list;
 	}
 }

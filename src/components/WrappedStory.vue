@@ -61,11 +61,22 @@
 						<BigNumber :value="activity.created" :label="t('wrapped', 'files created')" />
 						<BigNumber :value="activity.edited" :label="t('wrapped', 'edits saved')" />
 					</div>
-					<p v-if="activity.mostEdited" class="story__caption">
-						{{ t('wrapped', 'You kept coming back to') }}
-						<strong class="story__highlight">{{ activity.mostEdited.name }}</strong>
-						{{ n('wrapped', '%n edit', '%n edits', activity.mostEdited.edits) }}
-					</p>
+					<template v-if="activity.topEdited.length > 0">
+						<p class="story__caption">
+							{{ t('wrapped', 'You kept coming back to') }}
+						</p>
+						<ol class="story__ranking" role="list">
+							<li v-for="(file, i) in activity.topEdited"
+								:key="file.fileId"
+								:style="{ animationDelay: `${400 + i * 140}ms` }">
+								<a :href="fileUrl(file.fileId)"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="story__ranking-name">{{ file.name }}<span class="hidden-visually"> {{ t('wrapped', '(opens in a new tab)') }}</span></a>
+								<span class="story__breakdown">{{ n('wrapped', '%n edit', '%n edits', file.edits) }}</span>
+							</li>
+						</ol>
+					</template>
 				</template>
 
 				<template v-else-if="slide === 'rhythm' && activity && activity.peakHour !== null">
@@ -107,6 +118,24 @@
 					<p v-if="stats.sharing.links > 0" class="story__caption">
 						{{ n('wrapped', 'including %n public link', 'including %n public links', stats.sharing.links) }}
 					</p>
+					<template v-if="stats.sharing.topRecipients.length > 0">
+						<p class="story__caption">
+							{{ t('wrapped', 'Shared most with') }}
+						</p>
+						<ol class="story__people" role="list">
+							<li v-for="(person, i) in stats.sharing.topRecipients.slice(0, 3)"
+								:key="person.uid"
+								:style="{ animationDelay: `${400 + i * 140}ms` }">
+								<NcAvatar :user="person.uid"
+									:display-name="person.displayName"
+									:size="64"
+									hide-status
+									disable-menu />
+								<strong>{{ person.displayName }}</strong>
+								<span class="story__breakdown">{{ n('wrapped', '%n share', '%n shares', person.shares) }}</span>
+							</li>
+						</ol>
+					</template>
 				</template>
 
 				<template v-else-if="slide === 'done' && activity">
@@ -128,7 +157,7 @@
 					<p class="story__kicker">
 						{{ t('wrapped', 'The people who made your year') }}
 					</p>
-					<ol class="story__people">
+					<ol class="story__people" role="list">
 						<li v-for="(person, i) in stats.people"
 							:key="person.uid"
 							:class="{ 'story__person--first': i === 0 }"
@@ -170,10 +199,25 @@
 
 				<template v-else-if="slide === 'calendar' && calendar">
 					<BigNumber :value="calendar.total" :label="t('wrapped', 'calendar events')" />
-					<BarChart :values="calendar.months"
+					<ol v-if="calendar.topEvents.length > 0" class="story__ranking" role="list">
+						<li v-for="(event, i) in calendar.topEvents"
+							:key="event.title"
+							:style="{ animationDelay: `${300 + i * 140}ms` }">
+							<span class="story__ranking-name">{{ event.title }}</span>
+							<span class="story__breakdown">{{ n('wrapped', '%n time', '%n times', event.count) }}</span>
+						</li>
+					</ol>
+					<BarChart v-else
+						:values="calendar.months"
 						:labels="monthLabels"
 						:highlight="calendar.busiestMonth"
 						:label="t('wrapped', 'Events per month')" />
+					<p v-if="calendar.longest" class="story__caption">
+						{{ t('wrapped', 'Longest: {title}, {duration}', { title: calendar.longest.title, duration: formatDuration(calendar.longest.minutes, locale) }) }}
+					</p>
+					<p v-if="calendar.mostAttendees" class="story__caption">
+						{{ n('wrapped', 'Biggest: {title}, with %n person', 'Biggest: {title}, with %n people', calendar.mostAttendees.attendees, { title: calendar.mostAttendees.title }) }}
+					</p>
 					<p v-if="calendar.busiestMonth !== null" class="story__caption">
 						{{ t('wrapped', '{month} was your busiest month', { month: monthNames[calendar.busiestMonth] }) }}
 					</p>
@@ -181,14 +225,14 @@
 
 				<template v-else-if="slide === 'photos'">
 					<BigNumber :value="stats.photos.total" :label="t('wrapped', 'photos and videos')" />
-					<div class="story__collage">
-						<img v-for="(fileId, i) in stats.photos.samples"
-							:key="fileId"
-							:src="previewUrl(fileId)"
-							:style="{ animationDelay: `${i * 90}ms` }"
-							alt=""
-							loading="lazy">
-					</div>
+					<ol class="story__months" role="list">
+						<li v-for="(sample, i) in stats.photos.samples"
+							:key="sample.fileId"
+							:style="{ animationDelay: `${i * 90}ms` }">
+							<img :src="previewUrl(sample.fileId)" alt="" loading="lazy">
+							<span>{{ monthLabels[sample.month] }}</span>
+						</li>
+					</ol>
 					<p v-if="stats.photos.busiestMonth !== null" class="story__caption">
 						{{ t('wrapped', 'Most of them from {month}', { month: monthNames[stats.photos.busiestMonth] }) }}
 					</p>
@@ -261,7 +305,7 @@ import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { buildSlides, flag, formatBytes, persona, type Stats } from '../slides.ts'
+import { buildSlides, flag, formatBytes, formatDuration, persona, type Stats } from '../slides.ts'
 import AnimatedBackdrop from './AnimatedBackdrop.vue'
 import BarChart from './BarChart.vue'
 import BigNumber from './BigNumber.vue'
@@ -292,6 +336,7 @@ const monthNames = months('long')
 const hourLabels = Array.from({ length: 24 }, (_, h) => new Intl.DateTimeFormat(locale, { hour: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, h)))
 const formatDate = (date: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 const formatTimestamp = (seconds: number) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(seconds * 1000)
+const fileUrl = (fileId: number) => generateUrl('/f/{fileId}', { fileId })
 const previewUrl = (fileId: number) => `${generateUrl('/core/preview')}?${new URLSearchParams({ fileId: String(fileId), x: '256', y: '256', a: '0' })}`
 
 const regionNames = new Intl.DisplayNames(locale, { type: 'region' })
@@ -500,19 +545,65 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 	line-height: 1;
 }
 
-.story__collage {
+.story__months {
 	display: grid;
-	grid-template-columns: repeat(3, min(140px, 13vh));
-	gap: 8px;
+	grid-template-columns: repeat(6, min(120px, 12vh, 13vw));
+	gap: 12px 8px;
+	margin: 0;
+	list-style: none;
 }
 
-.story__collage img {
+.story__months li {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 0.9rem;
+	animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+.story__months img {
 	width: 100%;
 	aspect-ratio: 1;
 	object-fit: cover;
 	border-radius: 12px;
 	box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-	animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+.story__ranking {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	list-style: none;
+	counter-reset: rank;
+}
+
+.story__ranking li {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	gap: 12px;
+	counter-increment: rank;
+	animation: pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+
+.story__ranking li::before {
+	content: counter(rank) / "";
+	font-weight: 800;
+	opacity: 0.6;
+}
+
+.story__ranking-name {
+	font-size: 1.6rem;
+	font-weight: 700;
+	color: inherit;
+	overflow-wrap: anywhere;
+}
+
+a.story__ranking-name {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
 }
 
 @keyframes pop {
@@ -588,7 +679,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 	.story__slide > *,
 	.story__people li,
 	.story__flags li,
-	.story__collage img {
+	.story__ranking li,
+	.story__months li {
 		animation: none;
 	}
 

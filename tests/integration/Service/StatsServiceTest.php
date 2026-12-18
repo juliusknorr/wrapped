@@ -68,7 +68,7 @@ class StatsServiceTest extends TestCase {
 		return (new \DateTimeImmutable(($this->year - 1) . '-06-01', new \DateTimeZone('UTC')))->getTimestamp();
 	}
 
-	private function activity(string $actor, string $type, int $timestamp, string $file = '', string $subject = 'changed_self', array $params = [], string $app = 'files'): void {
+	private function activity(string $actor, string $type, int $timestamp, string $file = '', string $subject = 'changed_self', array $params = [], string $app = 'files', int $objectId = 1): void {
 		$qb = Server::get(IDBConnection::class)->getQueryBuilder();
 		$qb->insert('activity')->values([
 			'timestamp' => $qb->createNamedParameter($timestamp),
@@ -84,7 +84,7 @@ class StatsServiceTest extends TestCase {
 			'file' => $qb->createNamedParameter($file),
 			'link' => $qb->createNamedParameter(''),
 			'object_type' => $qb->createNamedParameter('files'),
-			'object_id' => $qb->createNamedParameter(1),
+			'object_id' => $qb->createNamedParameter($objectId),
 		])->executeStatement();
 	}
 
@@ -155,6 +155,15 @@ class StatsServiceTest extends TestCase {
 			$calDav->createCalendarObject($calendarId, "$id.ics", "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:test\r\nBEGIN:VEVENT\r\nUID:$id\r\nDTSTAMP:20200101T000000Z\r\nDTSTART:{$this->year}$start\r\nDTEND:{$this->year}$start\r\nSUMMARY:x\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
 		}
 
+		$event = fn (string $id, string $lines): string => "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:test\r\nBEGIN:VEVENT\r\nUID:$id\r\nDTSTAMP:20200101T000000Z\r\n$lines\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+		$previous = $this->year - 1;
+		$calDav->createCalendarObject($calendarId, 'standup.ics', $event('standup', "DTSTART:{$this->year}0601T090000Z\r\nDTEND:{$this->year}0601T091500Z\r\nRRULE:FREQ=WEEKLY;COUNT=4\r\nSUMMARY:Standup"));
+		// started last year, two of its three meetings fall into this year
+		$calDav->createCalendarObject($calendarId, 'retro.ics', $event('retro', "DTSTART:{$previous}1225T090000Z\r\nDTEND:{$previous}1225T100000Z\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nSUMMARY:Retro"));
+		$calDav->createCalendarObject($calendarId, 'holiday.ics', $event('holiday', "DTSTART;VALUE=DATE:{$this->year}0801\r\nDTEND;VALUE=DATE:{$this->year}0806\r\nSUMMARY:Holiday"));
+		$calDav->createCalendarObject($calendarId, 'kickoff.ics', $event('kickoff', "DTSTART:{$this->year}0901T090000Z\r\nDTEND:{$this->year}0901T100000Z\r\nSUMMARY:Kickoff\r\nATTENDEE:mailto:a@example.com\r\nATTENDEE:mailto:b@example.com\r\nATTENDEE:mailto:c@example.com"));
+		$calDav->createCalendarObject($calendarId, 'cancelled.ics', $event('cancelled', "DTSTART:{$this->year}0901T120000Z\r\nDTEND:{$this->year}1001T120000Z\r\nSTATUS:CANCELLED\r\nSUMMARY:Cancelled"));
+
 		$trashed = $calDav->createCalendar('principals/users/' . $uid, 'trashed', []);
 		$calDav->createCalendarObject($trashed, 't.ics', "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:test\r\nBEGIN:VEVENT\r\nUID:t\r\nDTSTAMP:20200101T000000Z\r\nDTSTART:{$this->year}0301T100000Z\r\nDTEND:{$this->year}0301T100000Z\r\nSUMMARY:x\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
 		$calDav->deleteCalendar($trashed);
@@ -164,7 +173,10 @@ class StatsServiceTest extends TestCase {
 
 		$folder = Server::get(IRootFolder::class)->getUserFolder($uid);
 		$folder->newFile('notes.md', 'hello');
-		$folder->newFile('photo.jpg', 'not really a jpeg');
+		$folder->newFile('photo.jpg', 'not really a jpeg')->touch($this->at('07-15 12:00'));
+		$folder->newFile('january.jpg', 'x')->touch($this->at('01-15 12:00'));
+		$folder->newFile('july.jpg', 'x')->touch($this->at('07-20 12:00'));
+		$folder->newFile('aaa-december.jpg', 'x')->touch($this->at('12-20 12:00'));
 		$old = $folder->newFile('old.pdf', 'x');
 		$old->touch($this->lastYear());
 
@@ -172,9 +184,9 @@ class StatsServiceTest extends TestCase {
 			// The activity app logged the setup above too, start from a clean slate
 			$this->deleteActivity();
 			$this->activity($uid, 'file_created', $this->at('01-10 09:00'), '/a.md');
-			$this->activity($uid, 'file_changed', $this->at('01-10 09:30'), '/a.md');
-			$this->activity($uid, 'file_changed', $this->at('03-02 22:00'), '/a.md');
-			$this->activity($uid, 'file_changed', $this->at('03-03 22:00'), '/b.md');
+			$this->activity($uid, 'file_changed', $this->at('01-10 09:30'), '/a.md', objectId: 11);
+			$this->activity($uid, 'file_changed', $this->at('03-02 22:00'), '/a.md', objectId: 13);
+			$this->activity($uid, 'file_changed', $this->at('03-03 22:00'), '/b.md', objectId: 12);
 			$this->activity($friend, 'file_changed', $this->at('03-03 22:00'), '/a.md');
 			$this->activity($uid, 'file_changed', $this->lastYear(), '/a.md');
 			$this->activity($uid, 'calendar_todo', $this->at('01-10 10:00'), '', 'object_update_todo_completed_self', ['object' => ['id' => 'task-1']], 'dav');
@@ -213,7 +225,7 @@ class StatsServiceTest extends TestCase {
 			$this->assertSame(['uid' => $friend, 'displayName' => $friend, 'shares' => 3, 'calls' => 2, 'messages' => 0], $stats['people'][0]);
 			$this->assertSame(1, $stats['activity']['created']);
 			$this->assertSame(3, $stats['activity']['edited']);
-			$this->assertSame(['name' => 'a.md', 'edits' => 2], $stats['activity']['mostEdited']);
+			$this->assertSame([['name' => 'a.md', 'edits' => 2, 'fileId' => 13], ['name' => 'b.md', 'edits' => 1, 'fileId' => 12]], $stats['activity']['topEdited']);
 		}
 
 		$this->assertSame(3, $stats['sharing']['created']);
@@ -228,17 +240,49 @@ class StatsServiceTest extends TestCase {
 			$this->assertNull($stats['talk']);
 		}
 
-		$this->assertSame(3, $stats['calendar']['total']);
+		// 3 single events, 4 standups, 2 retros this year, holiday, kickoff; cancelled skipped
+		$this->assertSame(11, $stats['calendar']['total']);
 		$this->assertSame(5, $stats['calendar']['busiestMonth']);
+		$this->assertSame(3, $stats['calendar']['months'][0], 'one single event and two retros');
+		$this->assertSame([['title' => 'Standup', 'count' => 4], ['title' => 'x', 'count' => 3], ['title' => 'Retro', 'count' => 2]], $stats['calendar']['topEvents']);
+		$this->assertSame(['title' => 'Holiday', 'minutes' => 5 * 24 * 60], $stats['calendar']['longest']);
+		$this->assertSame(['title' => 'Kickoff', 'attendees' => 3], $stats['calendar']['mostAttendees']);
 
-		$this->assertSame(2, $stats['files']['touched']);
+		$this->assertSame(5, $stats['files']['touched']);
 		$this->assertSame(1, $stats['files']['categories']['documents']['files']);
-		$this->assertSame(1, $stats['files']['categories']['images']['files']);
+		$this->assertSame(4, $stats['files']['categories']['images']['files']);
 
-		$this->assertSame(1, $stats['photos']['total']);
-		$this->assertSame([$photo->getId()], $stats['photos']['samples']);
+		$this->assertSame(4, $stats['photos']['total']);
+		// one photo per month, in month order
+		$this->assertSame([0, 6, 11], array_column($stats['photos']['samples'], 'month'));
+		$this->assertSame($folder->get('january.jpg')->getId(), $stats['photos']['samples'][0]['fileId']);
+		$this->assertContains($stats['photos']['samples'][1]['fileId'], [$photo->getId(), $folder->get('july.jpg')->getId()]);
 		$this->assertSame(['PT' => 1], $stats['photos']['countries']);
 		$this->assertSame(['Lisbon' => 1], $stats['photos']['topPlaces']);
 		$this->assertSame(1, $stats['photos']['placeCount']);
+	}
+
+	public function testCalendarEdgeCases(): void {
+		$uid = $this->user->getUID();
+		$calDav = Server::get(CalDavBackend::class);
+		$calendarId = $calDav->createCalendar('principals/users/' . $uid, 'edge', []);
+		$event = fn (string $id, string $lines): string => "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:test\r\nBEGIN:VEVENT\r\nUID:$id\r\nDTSTAMP:20200101T000000Z\r\n$lines\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+		$old = $this->year - 12;
+		$previous = $this->year - 1;
+		// more than Sabre's default 3500 repeats before this year even starts
+		$calDav->createCalendarObject($calendarId, 'daily.ics', $event('daily', "DTSTART:{$old}0101T080000Z\r\nDTEND:{$old}0101T081500Z\r\nRRULE:FREQ=DAILY\r\nSUMMARY:Daily"));
+		$calDav->createCalendarObject($calendarId, 'crossing.ics', $event('crossing', "DTSTART;VALUE=DATE:{$previous}1230\r\nDTEND;VALUE=DATE:{$this->year}0103\r\nSUMMARY:Crossing"));
+		$calDav->createCalendarObject($calendarId, 'numeric.ics', $event('numeric', "DTSTART:{$this->year}0301T090000Z\r\nDURATION:PT20H\r\nSUMMARY:2026\r\nATTENDEE:mailto:a@example.com"));
+
+		$calendar = Server::get(StatsService::class)->compute($uid, $this->year)['calendar'];
+
+		$days = (int)(new \DateTimeImmutable("{$this->year}-12-31"))->format('z') + 1;
+		$this->assertSame($days + 1, $calendar['total'], 'every daily repeat this year plus the numeric event, not the crossing one');
+		$this->assertSame(['title' => 'Daily', 'count' => $days], $calendar['topEvents'][0]);
+		$this->assertSame(['title' => '2026', 'count' => 1], $calendar['topEvents'][1]);
+		$this->assertCount(2, $calendar['topEvents']);
+		$this->assertSame(['title' => '2026', 'minutes' => 20 * 60], $calendar['longest']);
+		$this->assertNull($calendar['mostAttendees'], 'one attendee is no crowd');
+		$this->assertStringStartsWith((string)$this->year, $calendar['busiestDay']['date']);
 	}
 }

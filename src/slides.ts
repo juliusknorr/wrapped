@@ -29,7 +29,7 @@ export interface Stats {
 		created: number
 		edited: number
 		deleted: number
-		mostEdited: { name: string, edits: number } | null
+		topEdited: { name: string, edits: number, fileId: number }[]
 		tasksCompleted: number
 		deck: { cardsCreated: number, cardsDone: number, topBoard: string | null } | null
 	}) | null
@@ -57,9 +57,13 @@ export interface Stats {
 		conversations: number
 		topConversation: { name: string, messages: number } | null
 	}) | null
-	calendar: Timeline
+	calendar: Timeline & {
+		topEvents: { title: string, count: number }[]
+		longest: { title: string, minutes: number } | null
+		mostAttendees: { title: string, attendees: number } | null
+	}
 	photos: Timeline & {
-		samples: number[]
+		samples: { month: number, fileId: number }[]
 		countries: Record<string, number>
 		placeCount: number
 		topPlaces: Record<string, number>
@@ -124,6 +128,14 @@ export function formatBytes(bytes: number, locale?: string): string {
 		unitDisplay: 'short',
 		maximumFractionDigits: unit === 0 ? 0 : 1,
 	}).format(value)
+}
+
+/** Event length in its largest whole unit: 5 days, 3 hours or 45 minutes */
+export function formatDuration(minutes: number, locale?: string): string {
+	const [value, unit] = minutes >= 1440 && minutes % 1440 === 0
+		? [minutes / 1440, 'day']
+		: minutes >= 60 ? [Math.round(minutes / 6) / 10, 'hour'] : [minutes, 'minute']
+	return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 1 }).format(value)
 }
 
 /** Two-letter country code to its flag emoji, made of regional indicator symbols */

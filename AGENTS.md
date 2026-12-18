@@ -30,5 +30,5 @@ Personal year in review for Nextcloud 32+: PHP backend computes one user's stats
 
 ## Known limits
 - File types use `mtime`, so "touched this year", not "created"
-- Recurring calendar series count once, in the year they started
+- Calendar counts every occurrence of a repeating series inside the year (Sabre expand), skipping cancelled ones and occurrences that started the year before
 - Activity history expires after `activity_expire_days` (default 365), so past years are partial
