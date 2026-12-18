@@ -110,18 +110,21 @@ class StatsServiceTest extends TestCase {
 		$config = Server::get(IUserConfig::class);
 
 		$first = $service->get($uid, $this->year);
-		$config->setValueString($uid, 'wrapped', 'stats_' . $this->year, json_encode(['generatedAt' => time() - 60, 'cached' => true]), true);
+		$config->setValueString($uid, 'wrapped', 'stats_' . $this->year, json_encode(['generatedAt' => time() - 60, 'cached' => true, 'format' => StatsService::FORMAT]), true);
 		$this->assertTrue($service->get($uid, $this->year)['cached'] ?? false, 'served from cache');
 
 		$this->assertArrayNotHasKey('cached', $service->get($uid, $this->year, true), 'refresh recomputes');
 
-		$config->setValueString($uid, 'wrapped', 'stats_' . $this->year, json_encode(['generatedAt' => time() - 2 * 86400, 'cached' => true]), true);
+		$config->setValueString($uid, 'wrapped', 'stats_' . $this->year, json_encode(['generatedAt' => time() - 60, 'cached' => true]), true);
+		$this->assertArrayNotHasKey('cached', $service->get($uid, $this->year), 'stats cached in an older format recompute');
+
+		$config->setValueString($uid, 'wrapped', 'stats_' . $this->year, json_encode(['generatedAt' => time() - 2 * 86400, 'cached' => true, 'format' => StatsService::FORMAT]), true);
 		$this->assertArrayNotHasKey('cached', $service->get($uid, $this->year), 'a day-old running year recomputes');
 
-		$config->setValueString($uid, 'wrapped', 'stats_' . ($this->year - 1), json_encode(['generatedAt' => $this->at('01-05 00:00'), 'cached' => true]), true);
+		$config->setValueString($uid, 'wrapped', 'stats_' . ($this->year - 1), json_encode(['generatedAt' => $this->at('01-05 00:00'), 'cached' => true, 'format' => StatsService::FORMAT]), true);
 		$this->assertTrue($service->get($uid, $this->year - 1)['cached'] ?? false, 'past years computed after they ended stay cached');
 
-		$config->setValueString($uid, 'wrapped', 'stats_' . ($this->year - 1), json_encode(['generatedAt' => $this->lastYear(), 'cached' => true]), true);
+		$config->setValueString($uid, 'wrapped', 'stats_' . ($this->year - 1), json_encode(['generatedAt' => $this->lastYear(), 'cached' => true, 'format' => StatsService::FORMAT]), true);
 		$this->assertArrayNotHasKey('cached', $service->get($uid, $this->year - 1), 'a past year cached while it was running recomputes');
 		$this->assertSame($this->year, $first['year']);
 	}

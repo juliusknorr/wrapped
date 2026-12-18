@@ -35,6 +35,8 @@ class StatsService {
 	private const PHOTO_SAMPLES = 9;
 	/** The running year keeps changing, so its cached stats expire */
 	private const CURRENT_YEAR_TTL = 86400;
+	/** Bump when the stats shape changes, so older cached stats are recomputed */
+	public const FORMAT = 2;
 
 	public function __construct(
 		private IDBConnection $db,
@@ -77,6 +79,7 @@ class StatsService {
 		$stats = [
 			'year' => $year,
 			'generatedAt' => time(),
+			'format' => self::FORMAT,
 			'timezone' => $timezone->getName(),
 			'activity' => $hasActivity ? $this->activity($userId, $start, $end, $timezone) : null,
 			'calls' => $hasActivity ? $this->calls($userId, $start, $end) : null,
