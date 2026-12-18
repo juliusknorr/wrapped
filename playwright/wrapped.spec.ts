@@ -55,6 +55,36 @@ test('the story opens and can be stepped through to the summary', async ({ page 
 	expect(errors).toEqual([])
 })
 
+// Before the year picker test: its refresh recomputes the stats the demo stand-ins filled in
+test('connected GitHub and Zammad accounts get their slides', async ({ page }) => {
+	await page.goto('apps/wrapped/')
+	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()
+	const github = page.getByText('contributions on GitHub')
+	const zammad = page.getByText('On the help desk')
+	const summary = page.getByRole('heading', { name: `That was ${YEAR}` })
+	const seen = { github: false, zammad: false }
+	for (let i = 0; i < 25 && !(await summary.isVisible()); i++) {
+		for (const [key, locator] of [['github', github], ['zammad', zammad]] as const) {
+			if (await locator.isVisible()) {
+				seen[key] = true
+				if (key === 'github') {
+					await expect(page.getByText('Most commits in')).toBeVisible()
+					// Counted in the totals, never named
+					await expect(page.getByText('acme/internal')).toHaveCount(0)
+				}
+				if (process.env.SHOTS) {
+					await page.waitForTimeout(1500)
+					await page.screenshot({ path: `${process.env.SHOTS}/${key}.png` })
+				}
+			}
+		}
+		await page.keyboard.press('ArrowRight')
+		await page.waitForTimeout(400)
+	}
+	test.skip(!seen.github && !seen.zammad, 'needs connected integrations (demo fake_integrations.php)')
+	expect(seen).toEqual({ github: true, zammad: true })
+})
+
 test('the year picker switches years and stays usable during a refresh', async ({ page }) => {
 	await page.goto('apps/wrapped/')
 	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()

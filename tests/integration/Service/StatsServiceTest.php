@@ -319,4 +319,41 @@ class StatsServiceTest extends TestCase {
 		$this->assertSame([$this->year - 1, $this->year], $stats['years']);
 		$this->assertNull($stats['previous'], 'last year is only partly theirs');
 	}
+
+	public function testAsksGithubInTheUsersTimeZoneAndNotForTheComparison(): void {
+		$class = 'OCA\Github\Service\GithubAPIService';
+		if (!class_exists($class) || !Server::get(IAppManager::class)->isEnabledForUser('integration_github', $this->user)) {
+			$this->markTestSkipped('needs the GitHub integration enabled');
+		}
+		$uid = $this->user->getUID();
+		Server::get(IUserConfig::class)->setValueString($uid, 'core', 'timezone', 'Europe/Berlin');
+		$asked = [];
+		$standIn = new class($asked) {
+			public function __construct(
+				private array &$asked,
+			) {
+			}
+
+			public function isUserConnected(string $userId): bool {
+				return true;
+			}
+
+			public function request(?string $userId, string $endPoint, array $params = []): array {
+				$this->asked[] = $params['variables']['from'];
+				$day = substr($params['variables']['from'], 0, 10);
+				return ['data' => ['viewer' => ['contributionsCollection' => [
+					'contributionCalendar' => ['totalContributions' => 1, 'weeks' => [['contributionDays' => [['date' => $day, 'contributionCount' => 1]]]]],
+				]]]];
+			}
+		};
+		\OC::$server->getAppContainerForService($class)->registerService($class, fn () => $standIn);
+
+		$service = Server::get(StatsService::class);
+		$stats = $service->get($uid, $this->year);
+		$this->assertSame(['contributions' => 1, 'commits' => 0, 'pullRequests' => 0, 'reviews' => 0, 'issues' => 0, 'topRepos' => [], 'days' => ["{$this->year}-01-01" => 1]], $stats['github']);
+		$this->assertSame(["{$this->year}-01-01T00:00:00+01:00"], $asked, 'only this year, in the user\'s time zone: last year is loaded for its numbers only');
+
+		$this->assertSame(1, $service->get($uid, $this->year - 1)['github']['contributions'], 'opening last year asks GitHub then');
+		$this->assertSame(["{$this->year}-01-01T00:00:00+01:00", ($this->year - 1) . '-01-01T00:00:00+01:00'], $asked);
+	}
 }

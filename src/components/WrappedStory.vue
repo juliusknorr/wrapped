@@ -302,6 +302,29 @@
 					</ul>
 				</template>
 
+				<template v-else-if="slide === 'github' && stats.github">
+					<BigNumber :value="stats.github.contributions" :label="t('wrapped', 'contributions on GitHub')" />
+					<p class="story__caption">
+						{{ githubBreakdown }}
+					</p>
+					<YearHeatmap :year="stats.year"
+						:days="stats.github.days"
+						:label="t('wrapped', 'GitHub contributions per day')" />
+					<p v-if="stats.github.topRepos.length > 0" class="story__caption">
+						{{ t('wrapped', 'Most commits in {repos}', { repos: stats.github.topRepos.map((repo) => repo.name).join(', ') }) }}
+					</p>
+				</template>
+
+				<template v-else-if="slide === 'zammad' && stats.zammad">
+					<p class="story__kicker">
+						{{ t('wrapped', 'On the help desk') }}
+					</p>
+					<div class="story__pair">
+						<BigNumber v-if="stats.zammad.closed > 0" :value="stats.zammad.closed" :label="t('wrapped', 'of your Zammad tickets closed')" />
+						<BigNumber v-if="stats.zammad.created > 0" :value="stats.zammad.created" :label="t('wrapped', 'Zammad tickets opened')" />
+					</div>
+				</template>
+
 				<template v-else-if="slide === 'facts'">
 					<p class="story__kicker">
 						{{ t('wrapped', 'Did you know?') }}
@@ -386,8 +409,8 @@ import { generateUrl } from '@nextcloud/router'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { buildSlides, faceStyle, flag, formatBytes, formatChange, formatDuration, funFacts, persona, type FunFact, type Stats, type TileKey, yearChange } from '../slides.ts'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { buildSlides, faceStyle, flag, slideAt, formatBytes, formatChange, formatDuration, funFacts, persona, type FunFact, type Stats, type TileKey, yearChange } from '../slides.ts'
 import { mdiBookmarkOutline, mdiBookOpenPageVariantOutline, mdiCalendar, mdiCalendarCheck, mdiCheckCircle, mdiChefHat, mdiEarth, mdiEmailFastOutline, mdiImage, mdiMessageText, mdiNoteTextOutline, mdiPencil, mdiPhone, mdiShareVariant } from '@mdi/js'
 import { renderCard } from '../card.ts'
 import AnimatedBackdrop from './AnimatedBackdrop.vue'
@@ -410,7 +433,11 @@ const user = { uid: currentUser?.uid ?? '', displayName: currentUser?.displayNam
 const locale = getCanonicalLocale()
 const slides = computed(() => buildSlides(props.stats))
 const index = ref(0)
-const slide = computed(() => slides.value[index.value])
+// A refresh can drop a slide (a disconnected account, a deleted file): stay on the last one instead of a blank page
+watch(() => slides.value.length, (length) => {
+	index.value = Math.min(index.value, length - 1)
+})
+const slide = computed(() => slideAt(slides.value, index.value))
 const activity = computed(() => props.stats.activity)
 const talk = computed(() => props.stats.talk)
 const calendar = computed(() => props.stats.calendar)
@@ -466,6 +493,18 @@ const appRows = computed(() => {
 		rows.push({ key: 'bookmarks', icon: mdiBookmarkOutline, text: bookmarks.topDomain ? t('wrapped', '{added}, most from {domain}', { added, domain: bookmarks.topDomain }) : added })
 	}
 	return rows
+})
+
+const githubBreakdown = computed(() => {
+	const github = props.stats.github
+	return github === null
+		? ''
+		: [
+				github.commits > 0 ? n('wrapped', '%n commit', '%n commits', github.commits) : '',
+				github.pullRequests > 0 ? n('wrapped', '%n pull request', '%n pull requests', github.pullRequests) : '',
+				github.reviews > 0 ? n('wrapped', '%n review', '%n reviews', github.reviews) : '',
+				github.issues > 0 ? n('wrapped', '%n issue', '%n issues', github.issues) : '',
+			].filter(Boolean).join(' · ')
 })
 
 const regionNames = new Intl.DisplayNames(locale, { type: 'region' })

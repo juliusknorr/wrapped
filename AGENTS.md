@@ -9,6 +9,7 @@ Personal year in review for Nextcloud 32+: PHP backend computes one user's stats
 ## Layout
 - `lib/Service/StatsService.php`: one method per source (activity, files, sharing, Talk, calendar, photos), result cached per user and year in lazy user config (`wrapped` / `stats_<year>`)
 - `lib/Service/AppStats.php`: Notes, Mail, Collectives, Cookbook, Bookmarks and named Recognize faces, each null or empty without data; StatsService only calls them when the app is enabled
+- `lib/Service/IntegrationStats.php`: GitHub (one GraphQL call) and Zammad (ticket search counts) through the integration apps' own API services, resolved by class name; every call is guarded, failures mean no slide. `tests/stubs/integration_apps.php` stands in for those services in unit tests
 - `lib/Service/Timeline.php`: buckets timestamps by day/month/weekday/hour in the user's timezone
 - `lib/Controller/StatsController.php`: `GET /api/stats/{year}`, `POST /api/stats/{year}/refresh` (rate limited)
 - `src/slides.ts`: which slides to show, persona, byte formatting. `src/components/WrappedStory.vue`: the slides

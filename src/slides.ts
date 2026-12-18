@@ -93,9 +93,19 @@ export interface Stats {
 		bookmarks: { added: number, topDomain: string | null } | null
 	}
 	faces: Face[]
+	github: {
+		contributions: number
+		commits: number
+		pullRequests: number
+		reviews: number
+		issues: number
+		topRepos: { name: string, commits: number }[]
+		days: Record<string, number>
+	} | null
+	zammad: { closed: number, created: number } | null
 }
 
-export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'done' | 'sharing' | 'people' | 'talk' | 'calls' | 'calendar' | 'photos' | 'faces' | 'places' | 'apps' | 'facts' | 'summary'
+export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'done' | 'sharing' | 'people' | 'talk' | 'calls' | 'calendar' | 'photos' | 'faces' | 'places' | 'apps' | 'github' | 'zammad' | 'facts' | 'summary'
 
 /**
  * The slides worth showing: a slide is skipped when its app is off or it has
@@ -120,6 +130,8 @@ export function buildSlides(stats: Stats): SlideId[] {
 		['faces', stats.faces.length > 0],
 		['places', photos.placeCount > 0],
 		['apps', Object.values(stats.apps).some(Boolean)],
+		['github', stats.github !== null],
+		['zammad', stats.zammad !== null],
 		['facts', funFacts(stats).length > 0],
 		['summary', true],
 	]
@@ -228,6 +240,11 @@ export function formatDuration(minutes: number, locale?: string): string {
 /** Two-letter country code to its flag emoji, made of regional indicator symbols */
 export function flag(countryCode: string): string {
 	return [...countryCode.toUpperCase()].map((c) => String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65)).join('')
+}
+
+/** The slide to show; a refresh can leave the index past a shortened list, which must not show a blank page */
+export function slideAt(slides: SlideId[], index: number): SlideId {
+	return slides[Math.min(Math.max(index, 0), slides.length - 1)]
 }
 
 /** How much room the face gets around it in the round crop */

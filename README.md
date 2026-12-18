@@ -28,6 +28,8 @@ Each slide only shows up when there is something to tell, so a quiet year still 
 | Faces | The 3 people you named most often in this year's photos, with a round crop of their face | Recognize or Memories, faces you named |
 | Places | Countries as flags and your favourite spots | Photos with places |
 | Around your apps | Notes written or edited, mails sent and to whom, Collectives pages, recipes saved, bookmarks added | Notes, Mail, Collectives, Cookbook, Bookmarks |
+| GitHub | Your contributions with commits, pull requests, reviews and issues, a heatmap and your top public repositories | GitHub integration, connected |
+| Zammad | Tickets assigned to you that were closed, and tickets you opened | Zammad integration, connected, with Elasticsearch on the Zammad server |
 | Fun facts | How much of the year you showed up, your calls in movies, your most productive weekday | Activity, Talk |
 | Summary | The year in numbers, with the change against last year | |
 
@@ -48,8 +50,9 @@ Look back at earlier years with the year picker on the first and last slide. Ste
 ## Privacy
 
 - Your story is only ever shown to you. There is no admin view, and nothing leaves your story unless you share the card
-- Everything is computed on your own server, from data Nextcloud already has. Wrapped makes no external requests
-- The share card only contains what you see on it, and only leaves your device if you share it. Faces, names and mail recipients never go on it
+- Everything is computed on your own server, from data Nextcloud already has. The only exception: with a connected GitHub or Zammad account, Wrapped asks GitHub or your Zammad server for your year, through those integration apps and your own connection, whenever your stats are computed
+- Private GitHub repositories count in your numbers, but their names are never shown
+- The share card only contains what you see on it, and only leaves your device if you share it. Faces, names, mail recipients, GitHub and Zammad never go on it
 - Faces only show people you named yourself in Recognize or Memories. Unnamed faces, and names Recognize took from your contacts on its own, are left out
 - Stats are computed the first time you open Wrapped and cached in your user settings. The running year refreshes after a day, and "Recalculate" on the last slide refreshes it right away
 
@@ -76,6 +79,8 @@ Admins can turn off the yearly notification with `occ config:app:set wrapped not
 - Mail only knows the mails it has synced, so sent mails are a lower bound
 - Collectives counts the pages whose last change this year was yours, so pages someone else edited after you are left out
 - Notes and recipes count files changed this year in the folders set in Notes and Cookbook
+- The Zammad slide needs Elasticsearch on the Zammad server; without it the ticket search can't filter by date and the slide stays hidden
+- GitHub counts what GitHub's contribution graph counts, including private contributions only if your connection may see them
 
 ## Development
 

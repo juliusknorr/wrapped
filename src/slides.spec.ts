@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { cardLayout } from './card.ts'
-import { buildSlides, daysSoFar, faceStyle, yearChange, flag, formatBytes, formatChange, formatDuration, funFacts, percentChange, persona, type Stats, type Timeline } from './slides.ts'
+import { buildSlides, daysSoFar, faceStyle, slideAt, yearChange, flag, formatBytes, formatChange, formatDuration, funFacts, percentChange, persona, type Stats, type Timeline } from './slides.ts'
 
 const empty: Timeline = {
 	total: 0,
@@ -38,6 +38,8 @@ function stats(overrides: Partial<Stats> = {}): Stats {
 		photos: { ...empty, samples: [], countries: {}, placeCount: 0, topPlaces: {} },
 		apps: { notes: null, mail: null, collectives: null, cookbook: null, bookmarks: null },
 		faces: [],
+		github: null,
+		zammad: null,
 		...overrides,
 	}
 }
@@ -72,6 +74,14 @@ describe('buildSlides', () => {
 			faces: [{ name: 'Alex', photos: 3, fileId: 1, x: 0, y: 0, width: 0.2, height: 0.2 }],
 			apps: { notes: null, mail: null, collectives: null, cookbook: null, bookmarks: { added: 1, topDomain: null } },
 		}))).toEqual(['intro', 'faces', 'apps', 'summary'])
+	})
+
+	it('adds GitHub and Zammad after the other apps when they are connected', () => {
+		expect(buildSlides(stats({
+			apps: { notes: { edited: 1, total: 1 }, mail: null, collectives: null, cookbook: null, bookmarks: null },
+			github: { contributions: 3, commits: 3, pullRequests: 0, reviews: 0, issues: 0, topRepos: [], days: {} },
+			zammad: { closed: 2, created: 0 },
+		}))).toEqual(['intro', 'apps', 'github', 'zammad', 'summary'])
 	})
 
 	it('skips the files slide when there was activity but no file changes', () => {
@@ -195,5 +205,12 @@ describe('faceStyle', () => {
 
 	it('shows the whole photo when the face nearly fills it', () => {
 		expect(faceStyle({ x: 0.1, y: 0.1, width: 0.8, height: 0.8 })).toEqual({ backgroundSize: '100% 100%', backgroundPosition: '50% 50%' })
+	})
+})
+
+describe('slideAt', () => {
+	it('stays on the last slide when a refresh left fewer slides', () => {
+		expect(slideAt(['intro', 'github', 'summary'], 2)).toBe('summary')
+		expect(slideAt(['intro', 'summary'], 2)).toBe('summary')
 	})
 })

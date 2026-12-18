@@ -41,7 +41,7 @@ class StatsService {
 	/** The running year keeps changing, so its cached stats expire */
 	private const CURRENT_YEAR_TTL = 86400;
 	/** Bump when the stats shape changes, so older cached stats are recomputed */
-	public const FORMAT = 5;
+	public const FORMAT = 6;
 
 	public function __construct(
 		private IDBConnection $db,
@@ -52,6 +52,7 @@ class StatsService {
 		private IUserManager $userManager,
 		private IDateTimeZone $dateTimeZone,
 		private AppStats $apps,
+		private IntegrationStats $integrations,
 	) {
 	}
 
@@ -72,7 +73,7 @@ class StatsService {
 		$previousStart = (new \DateTimeImmutable(($year - 1) . '-01-01 00:00:00', $timezone))->getTimestamp();
 		// Unknown first logins (0, -1) predate Nextcloud 31 and so any recent year
 		$stats['previous'] = $firstLogin <= $previousStart
-			? $this->comparison($this->load($userId, $year - 1, false), $oldestActivity <= $previousStart)
+			? $this->comparison($this->load($userId, $year - 1, false, live: false), $oldestActivity <= $previousStart)
 			: null;
 		return $stats;
 	}
@@ -126,20 +127,24 @@ class StatsService {
 		return $fresh && ($stats['format'] ?? null) === self::FORMAT ? $stats : null;
 	}
 
-	private function load(string $userId, int $year, bool $refresh): array {
+	/**
+	 * @param bool $live false skips GitHub and Zammad, for last year's comparison that never shows them.
+	 *                   Stats cached that way are computed again when the year itself is opened.
+	 */
+	private function load(string $userId, int $year, bool $refresh, bool $live = true): array {
 		$key = 'stats_' . $year;
 		$stats = $refresh ? null : $this->cached($userId, $year);
-		if ($stats !== null) {
+		if ($stats !== null && (!$live || ($stats['live'] ?? true) !== false)) {
 			return $stats;
 		}
 
-		$stats = $this->compute($userId, $year);
+		$stats = $this->compute($userId, $year, $live);
 		// Lazy, so the blob is never loaded on the user's other requests.
 		$this->userConfig->setValueString($userId, Application::APP_ID, $key, json_encode($stats, JSON_THROW_ON_ERROR), true);
 		return $stats;
 	}
 
-	public function compute(string $userId, int $year): array {
+	public function compute(string $userId, int $year, bool $live = true): array {
 		$timezone = $this->dateTimeZone->getTimeZone(false, $userId);
 		$start = (new \DateTimeImmutable("$year-01-01 00:00:00", $timezone))->getTimestamp();
 		$end = (new \DateTimeImmutable(($year + 1) . '-01-01 00:00:00', $timezone))->getTimestamp();
@@ -151,6 +156,7 @@ class StatsService {
 			'generatedAt' => time(),
 			'format' => self::FORMAT,
 			'timezone' => $timezone->getName(),
+			'live' => $live,
 			'activity' => $hasActivity ? $this->activity($userId, $start, $end, $timezone) : null,
 			'calls' => $hasActivity ? $this->calls($userId, $start, $end) : null,
 			'files' => $this->files($userId, $start, $end),
@@ -165,6 +171,9 @@ class StatsService {
 				'cookbook' => $enabled('cookbook') ? $this->apps->cookbook($userId, $start, $end) : null,
 				'bookmarks' => $enabled('bookmarks') ? $this->apps->bookmarks($userId, $start, $end) : null,
 			],
+			// Live requests through the integration apps, with the user's own connection
+			'github' => $live && $enabled('integration_github') ? $this->integrations->github($userId, $year, $timezone) : null,
+			'zammad' => $live && $enabled('integration_zammad') ? $this->integrations->zammad($userId, $year) : null,
 			// Memories reads the same tables, so they count while either app is around
 			'faces' => ($enabled('recognize') || $enabled('memories')) && $this->db->tableExists('recognize_face_clusters')
 				? $this->apps->faces($userId, $start, $end) : [],
