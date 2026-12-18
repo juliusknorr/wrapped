@@ -57,7 +57,7 @@ class StatsService {
 				$stats = json_decode($cached, true, 512, JSON_THROW_ON_ERROR);
 				$yearEnded = $stats['generatedAt'] >= (new \DateTimeImmutable(($year + 1) . '-01-02 00:00:00', new \DateTimeZone('UTC')))->getTimestamp();
 				$fresh = $yearEnded || $stats['generatedAt'] > time() - self::CURRENT_YEAR_TTL;
-				if ($fresh) {
+				if ($fresh && ($stats['format'] ?? null) === self::FORMAT) {
 					return $stats;
 				}
 			}
