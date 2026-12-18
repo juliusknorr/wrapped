@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { buildSlides, formatBytes, persona, type Stats, type Timeline } from './slides.ts'
+import { buildSlides, flag, formatBytes, persona, type Stats, type Timeline } from './slides.ts'
 
 const empty: Timeline = {
 	total: 0,
@@ -24,11 +24,13 @@ function stats(overrides: Partial<Stats> = {}): Stats {
 		generatedAt: 0,
 		timezone: 'UTC',
 		activity: null,
+		calls: null,
+		people: [],
 		files: { touched: 0, bytes: 0, storageUsed: 0, categories: {} },
 		sharing: { created: 0, links: 0, received: 0, topRecipients: [], topSharers: [] },
 		talk: null,
 		calendar: empty,
-		photos: { ...empty, samples: [] },
+		photos: { ...empty, samples: [], countries: {}, placeCount: 0, topPlaces: {} },
 		...overrides,
 	}
 }
@@ -41,16 +43,26 @@ describe('buildSlides', () => {
 	it('adds a slide for each source with data, in story order', () => {
 		const active = { ...empty, total: 3, activeDays: 2 }
 		expect(buildSlides(stats({
-			activity: { ...active, created: 1, edited: 2, deleted: 0, mostEdited: null },
+			activity: { ...active, created: 1, edited: 2, deleted: 0, mostEdited: null, tasksCompleted: 0, deck: null },
 			sharing: { created: 0, links: 0, received: 1, topRecipients: [], topSharers: [] },
 			talk: { ...active, conversations: 1, topConversation: null },
-			photos: { ...active, samples: [1] },
+			photos: { ...active, samples: [1], countries: {}, placeCount: 0, topPlaces: {} },
 		}))).toEqual(['intro', 'days', 'files', 'rhythm', 'sharing', 'talk', 'photos', 'summary'])
+	})
+
+	it('adds the new sources only when they have data', () => {
+		const active = { ...empty, total: 3, activeDays: 2 }
+		expect(buildSlides(stats({
+			activity: { ...active, created: 0, edited: 0, deleted: 0, mostEdited: null, tasksCompleted: 2, deck: null },
+			calls: { count: 1, minutes: 30, longestMinutes: 30, people: { bob: 1 } },
+			people: [{ uid: 'bob', displayName: 'Bob', shares: 0, calls: 1, messages: 0 }],
+			photos: { ...active, samples: [1], countries: {}, placeCount: 1, topPlaces: { Lisbon: 1 } },
+		}))).toEqual(['intro', 'days', 'rhythm', 'done', 'people', 'calls', 'photos', 'places', 'summary'])
 	})
 
 	it('skips the files slide when there was activity but no file changes', () => {
 		const slides = buildSlides(stats({
-			activity: { ...empty, total: 1, activeDays: 1, created: 0, edited: 0, deleted: 1, mostEdited: null },
+			activity: { ...empty, total: 1, activeDays: 1, created: 0, edited: 0, deleted: 1, mostEdited: null, tasksCompleted: 0, deck: null },
 		}))
 		expect(slides).toContain('days')
 		expect(slides).not.toContain('files')
@@ -68,5 +80,12 @@ describe('formatBytes', () => {
 		expect(formatBytes(512, 'en')).toBe('512 byte')
 		expect(formatBytes(1_500_000, 'en')).toBe('1.5 MB')
 		expect(formatBytes(42_000_000_000, 'en')).toBe('42 GB')
+	})
+})
+
+describe('flag', () => {
+	it('turns a country code into its flag emoji', () => {
+		expect(flag('pt')).toBe('🇵🇹')
+		expect(flag('DE')).toBe('🇩🇪')
 	})
 })

@@ -14,6 +14,8 @@
 			:width="STEP - 3"
 			:height="STEP - 3"
 			rx="3"
+			class="heatmap__cell"
+			:style="{ animationDelay: `${cell.column * 18 + cell.row * 30}ms` }"
 			:opacity="cell.opacity">
 			<title>{{ cell.date }}: {{ cell.count }}</title>
 		</rect>
@@ -47,5 +49,20 @@ const columns = cells[cells.length - 1].column + 1
 .heatmap {
 	width: min(100%, 860px);
 	fill: currentColor;
+}
+
+/* Fills in as a wave from January to December */
+.heatmap__cell {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: appear 500ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+
+@keyframes appear {
+	from { transform: scale(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.heatmap__cell { animation: none; }
 }
 </style>

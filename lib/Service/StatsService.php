@@ -30,6 +30,8 @@ class StatsService {
 	private const SHARE_TYPE_USER = 0;
 	private const SHARE_TYPE_USERGROUP = 2;
 	private const PHOTO_DATE_KEY = 'photos-original_date_time';
+	private const PHOTO_PLACE_KEY = 'photos-place';
+	private const PHOTO_COUNTRY_KEY = 'photos-place-country';
 	private const PHOTO_SAMPLES = 9;
 	/** The running year keeps changing, so its cached stats expire */
 	private const CURRENT_YEAR_TTL = 86400;
@@ -71,16 +73,99 @@ class StatsService {
 		$end = (new \DateTimeImmutable(($year + 1) . '-01-01 00:00:00', $timezone))->getTimestamp();
 		$enabled = fn (string $app): bool => $this->appManager->isEnabledForUser($app, $this->userManager->get($userId));
 
-		return [
+		$hasActivity = $enabled('activity');
+		$stats = [
 			'year' => $year,
 			'generatedAt' => time(),
 			'timezone' => $timezone->getName(),
-			'activity' => $enabled('activity') ? $this->activity($userId, $start, $end, $timezone) : null,
+			'activity' => $hasActivity ? $this->activity($userId, $start, $end, $timezone) : null,
+			'calls' => $hasActivity ? $this->calls($userId, $start, $end) : null,
 			'files' => $this->files($userId, $start, $end),
 			'sharing' => $this->sharing($userId, $start, $end),
 			'talk' => $enabled('spreed') ? $this->talk($userId, $start, $end, $timezone) : null,
 			'calendar' => $this->calendar($userId, $start, $end, $timezone),
 			'photos' => $this->photos($userId, $start, $end, $timezone),
+		];
+		$stats['people'] = $this->people($stats['sharing'], $stats['calls'], $stats['talk']);
+		return $stats;
+	}
+
+	/**
+	 * Everyone you worked with, ranked across shares, calls and one-to-one chats.
+	 * ponytail: messages count a tenth so a chatty colleague doesn't drown out everything else
+	 *
+	 * @param array{topRecipients: list<array{uid: string, shares: int}>, topSharers: list<array{uid: string, shares: int}>} $sharing
+	 * @param array{people: array<string, int>}|null $calls
+	 * @param array{chats: array<string, int>}|null $talk
+	 * @return list<array{uid: string, displayName: string, shares: int, calls: int, messages: int}>
+	 */
+	private function people(array $sharing, ?array $calls, ?array $talk): array {
+		$shares = [];
+		foreach (array_merge($sharing['topRecipients'], $sharing['topSharers']) as $person) {
+			$shares[$person['uid']] = ($shares[$person['uid']] ?? 0) + $person['shares'];
+		}
+		$callCounts = $calls['people'] ?? [];
+		$messages = $talk['chats'] ?? [];
+
+		$people = [];
+		foreach (array_unique(array_map('strval', array_merge(array_keys($shares), array_keys($callCounts), array_keys($messages)))) as $uid) {
+			$people[] = [
+				'uid' => $uid,
+				'displayName' => $this->userManager->getDisplayName($uid) ?? $uid,
+				'shares' => $shares[$uid] ?? 0,
+				'calls' => $callCounts[$uid] ?? 0,
+				'messages' => $messages[$uid] ?? 0,
+			];
+		}
+		$score = fn (array $p): float => $p['shares'] + $p['calls'] + $p['messages'] / 10;
+		usort($people, fn (array $a, array $b): int => $score($b) <=> $score($a));
+		return array_slice($people, 0, 5);
+	}
+
+	/**
+	 * Talk logs every ended call to each participant's activity stream, with its
+	 * duration and the users in it. Served by the activity_filter index.
+	 */
+	private function calls(string $userId, int $start, int $end): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('subjectparams')
+			->from('activity')
+			->where($qb->expr()->eq('affecteduser', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('type', $qb->createNamedParameter('spreed')))
+			->andWhere($qb->expr()->eq('app', $qb->createNamedParameter('spreed')))
+			->andWhere($qb->expr()->gte('timestamp', $qb->createNamedParameter($start, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->lt('timestamp', $qb->createNamedParameter($end, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('subject', $qb->createNamedParameter('call')));
+
+		$count = 0;
+		$seconds = 0;
+		$longest = 0;
+		$people = [];
+		$result = $qb->executeQuery();
+		while ($row = $result->fetch()) {
+			$params = json_decode((string)$row['subjectparams'], true);
+			// A one-to-one call nobody answered is logged with only the caller in it
+			if (!is_array($params) || count($params['users'] ?? []) < 2) {
+				continue;
+			}
+			$duration = (int)($params['duration'] ?? 0);
+			$count++;
+			$seconds += $duration;
+			$longest = max($longest, $duration);
+			foreach ($params['users'] ?? [] as $uid) {
+				if ($uid !== $userId) {
+					$people[$uid] = ($people[$uid] ?? 0) + 1;
+				}
+			}
+		}
+		$result->closeCursor();
+		arsort($people);
+
+		return [
+			'count' => $count,
+			'minutes' => intdiv($seconds, 60),
+			'longestMinutes' => intdiv($longest, 60),
+			'people' => array_slice($people, 0, 10, true),
 		];
 	}
 
@@ -128,7 +213,80 @@ class StatsService {
 			'edited' => $types['file_changed'] ?? 0,
 			'deleted' => $types['file_deleted'] ?? 0,
 			'mostEdited' => $mostEdited,
+			'tasksCompleted' => ($types['calendar_todo'] ?? 0) > 0 ? $this->tasksCompleted($userId, $start, $end) : 0,
+			'deck' => ($types['deck'] ?? 0) > 0 ? $this->deck($userId, $start, $end) : null,
 		];
+	}
+
+	/**
+	 * Distinct tasks marked done. dav logs "completed" again on every later save
+	 * of a done task, so count task ids, not rows.
+	 */
+	private function tasksCompleted(string $userId, int $start, int $end): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('subjectparams')
+			->from('activity')
+			->where($qb->expr()->eq('affecteduser', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('type', $qb->createNamedParameter('calendar_todo')))
+			->andWhere($qb->expr()->eq('app', $qb->createNamedParameter('dav')))
+			->andWhere($qb->expr()->gte('timestamp', $qb->createNamedParameter($start, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->lt('timestamp', $qb->createNamedParameter($end, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('user', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->like('subject', $qb->createNamedParameter($this->db->escapeLikeParameter('object_update_todo_completed') . '%')));
+		$tasks = [];
+		$result = $qb->executeQuery();
+		while ($row = $result->fetch()) {
+			$id = json_decode((string)$row['subjectparams'], true)['object']['id'] ?? null;
+			if (is_string($id) || is_int($id)) {
+				$tasks[$id] = true;
+			}
+		}
+		$result->closeCursor();
+		return count($tasks);
+	}
+
+	/**
+	 * Own Deck actions from the activity stream: cards created and finished, and
+	 * the board they happened on. Deck's own card table has no index on owner.
+	 */
+	private function deck(string $userId, int $start, int $end): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('subject', 'subjectparams')
+			->from('activity')
+			->where($qb->expr()->eq('affecteduser', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('user', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->gte('timestamp', $qb->createNamedParameter($start, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->lt('timestamp', $qb->createNamedParameter($end, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('type', $qb->createNamedParameter('deck')))
+			->andWhere($qb->expr()->eq('app', $qb->createNamedParameter('deck')))
+			->andWhere($qb->expr()->in('subject', $qb->createNamedParameter(['card_create', 'card_update_done'], IQueryBuilder::PARAM_STR_ARRAY)));
+
+		$created = 0;
+		$done = [];
+		$boards = [];
+		$result = $qb->executeQuery();
+		while ($row = $result->fetch()) {
+			$params = json_decode((string)$row['subjectparams'], true);
+			if (!is_array($params)) {
+				continue;
+			}
+			if ($row['subject'] === 'card_create') {
+				$created++;
+			} elseif (array_key_exists('after', $params) && $params['after'] === null) {
+				// Deck logs un-marking a card as a "done" change too
+				continue;
+			} else {
+				$done[$params['card']['id'] ?? count($done)] = true;
+			}
+			$title = $params['board']['title'] ?? null;
+			if (is_string($title)) {
+				$boards[$title] = ($boards[$title] ?? 0) + 1;
+			}
+		}
+		$result->closeCursor();
+		arsort($boards);
+
+		return ['cardsCreated' => $created, 'cardsDone' => count($done), 'topBoard' => array_key_first($boards)];
 	}
 
 	/**
@@ -266,7 +424,37 @@ class StatsService {
 		return $timeline->toArray() + [
 			'conversations' => count($rooms),
 			'topConversation' => $topConversation,
+			'chats' => $this->chatPartners($rooms, $userId),
 		];
+	}
+
+	/**
+	 * Messages per one-to-one partner, looked up for the 50 busiest rooms only.
+	 *
+	 * @param array<array-key, int> $rooms room id => messages, sorted busiest first
+	 * @return array<string, int>
+	 */
+	private function chatPartners(array $rooms, string $userId): array {
+		$busiest = array_slice($rooms, 0, 50, true);
+		if ($busiest === []) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'name')
+			->from('talk_rooms')
+			->where($qb->expr()->in('id', $qb->createNamedParameter(array_map('intval', array_keys($busiest)), IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($qb->expr()->eq('type', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
+		$partners = [];
+		$result = $qb->executeQuery();
+		while ($row = $result->fetch()) {
+			$participants = json_decode((string)$row['name'], true);
+			$other = is_array($participants) ? (array_values(array_diff($participants, [$userId]))[0] ?? null) : null;
+			if (is_string($other)) {
+				$partners[$other] = ($partners[$other] ?? 0) + $busiest[$row['id']];
+			}
+		}
+		$result->closeCursor();
+		return $partners;
 	}
 
 	private function roomName(string $roomId, string $userId): string {
@@ -326,16 +514,26 @@ class StatsService {
 		$timeline = new Timeline($timezone);
 		$samples = array_fill(0, 12, []);
 		if ($parts === []) {
-			return $timeline->toArray() + ['samples' => []];
+			return $timeline->toArray() + ['samples' => [], 'countries' => [], 'placeCount' => 0, 'topPlaces' => []];
 		}
 
 		$qb = $this->db->getQueryBuilder();
 		$expr = $qb->expr();
 		$qb->select('f.fileid', 'f.mtime', 'mi.meta_value_int')
+			->selectAlias('place.meta_value_string', 'place')
+			->selectAlias('country.meta_value_string', 'country')
 			->from('filecache', 'f')
 			->leftJoin('f', 'files_metadata_index', 'mi', $expr->andX(
 				$expr->eq('mi.file_id', 'f.fileid'),
 				$expr->eq('mi.meta_key', $qb->createNamedParameter(self::PHOTO_DATE_KEY)),
+			))
+			->leftJoin('f', 'files_metadata_index', 'place', $expr->andX(
+				$expr->eq('place.file_id', 'f.fileid'),
+				$expr->eq('place.meta_key', $qb->createNamedParameter(self::PHOTO_PLACE_KEY)),
+			))
+			->leftJoin('f', 'files_metadata_index', 'country', $expr->andX(
+				$expr->eq('country.file_id', 'f.fileid'),
+				$expr->eq('country.meta_key', $qb->createNamedParameter(self::PHOTO_COUNTRY_KEY)),
 			))
 			->where($expr->eq('f.storage', $qb->createNamedParameter($storageId, IQueryBuilder::PARAM_INT)))
 			->andWhere($expr->in('f.mimepart', $qb->createNamedParameter(
@@ -355,16 +553,32 @@ class StatsService {
 				),
 			));
 
+		$places = [];
+		$countries = [];
 		$result = $qb->executeQuery();
 		while ($row = $result->fetch()) {
 			$month = $timeline->add((int)($row['meta_value_int'] ?? $row['mtime']));
 			if (count($samples[$month]) < self::PHOTO_SAMPLES) {
 				$samples[$month][] = (int)$row['fileid'];
 			}
+			if ($row['place'] !== null && $row['place'] !== '') {
+				$places[$row['place']] = ($places[$row['place']] ?? 0) + 1;
+			}
+			if ($row['country'] !== null && $row['country'] !== '') {
+				$countries[$row['country']] = ($countries[$row['country']] ?? 0) + 1;
+			}
 		}
 		$result->closeCursor();
+		arsort($places);
+		arsort($countries);
 
 		$stats = $timeline->toArray();
-		return $stats + ['samples' => $stats['busiestMonth'] === null ? [] : $samples[$stats['busiestMonth']]];
+		return $stats + [
+			'samples' => $stats['busiestMonth'] === null ? [] : $samples[$stats['busiestMonth']],
+			// Only Photos 36+ stores the country, older versions just the place name
+			'countries' => $countries,
+			'placeCount' => count($places),
+			'topPlaces' => array_slice($places, 0, 5, true),
+		];
 	}
 }

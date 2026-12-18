@@ -7,10 +7,7 @@
 		:style="{ '--hue': `${index * 38}deg` }"
 		:aria-label="t('wrapped', 'Your {year} in review', { year: stats.year })"
 		@click="onClick">
-		<div class="story__backdrop" aria-hidden="true">
-			<span class="story__blob story__blob--one" />
-			<span class="story__blob story__blob--two" />
-		</div>
+		<AnimatedBackdrop />
 
 		<ol class="story__progress" :aria-label="t('wrapped', 'Slide {current} of {total}', { current: index + 1, total: slides.length })">
 			<li v-for="(id, i) in slides"
@@ -107,21 +104,54 @@
 						<BigNumber :value="stats.sharing.created" :label="t('wrapped', 'shares you created')" />
 						<BigNumber :value="stats.sharing.received" :label="t('wrapped', 'shares you received')" />
 					</div>
-					<template v-if="stats.sharing.topRecipients.length > 0">
-						<p class="story__caption">
-							{{ t('wrapped', 'You shared most with') }}
-						</p>
-						<ul class="story__people">
-							<li v-for="person in stats.sharing.topRecipients" :key="person.uid">
-								<NcAvatar :user="person.uid"
-									:display-name="person.displayName"
-									:size="72"
-									hide-status
-									disable-menu />
-								<span>{{ person.displayName }}</span>
-							</li>
-						</ul>
-					</template>
+					<p v-if="stats.sharing.links > 0" class="story__caption">
+						{{ n('wrapped', 'including %n public link', 'including %n public links', stats.sharing.links) }}
+					</p>
+				</template>
+
+				<template v-else-if="slide === 'done' && activity">
+					<p class="story__kicker">
+						{{ t('wrapped', 'Getting things done') }}
+					</p>
+					<div class="story__pair">
+						<BigNumber v-if="activity.tasksCompleted > 0" :value="activity.tasksCompleted" :label="t('wrapped', 'tasks completed')" />
+						<BigNumber v-if="activity.deck && activity.deck.cardsDone > 0" :value="activity.deck.cardsDone" :label="t('wrapped', 'Deck cards done')" />
+						<BigNumber v-if="activity.deck && activity.deck.cardsCreated > 0" :value="activity.deck.cardsCreated" :label="t('wrapped', 'Deck cards created')" />
+					</div>
+					<p v-if="activity.deck?.topBoard" class="story__caption">
+						{{ t('wrapped', 'Your busiest board') }}
+						<strong class="story__highlight">{{ activity.deck.topBoard }}</strong>
+					</p>
+				</template>
+
+				<template v-else-if="slide === 'people'">
+					<p class="story__kicker">
+						{{ t('wrapped', 'The people who made your year') }}
+					</p>
+					<ol class="story__people">
+						<li v-for="(person, i) in stats.people"
+							:key="person.uid"
+							:class="{ 'story__person--first': i === 0 }"
+							:style="{ animationDelay: `${300 + i * 140}ms` }">
+							<NcAvatar :user="person.uid"
+								:display-name="person.displayName"
+								:size="i === 0 ? 128 : 80"
+								hide-status
+								disable-menu />
+							<strong>{{ person.displayName }}</strong>
+							<span class="story__breakdown">{{ breakdown(person) }}</span>
+						</li>
+					</ol>
+				</template>
+
+				<template v-else-if="slide === 'calls' && stats.calls">
+					<BigNumber :value="stats.calls.minutes" :label="t('wrapped', 'minutes in calls')" />
+					<p class="story__caption">
+						{{ n('wrapped', 'across %n call', 'across %n calls', stats.calls.count) }}
+					</p>
+					<p v-if="stats.calls.longestMinutes > 0" class="story__caption">
+						{{ n('wrapped', 'Your longest call took %n minute', 'Your longest call took %n minutes', stats.calls.longestMinutes) }}
+					</p>
 				</template>
 
 				<template v-else-if="slide === 'talk' && talk">
@@ -164,7 +194,24 @@
 					</p>
 				</template>
 
+				<template v-else-if="slide === 'places'">
+					<BigNumber v-if="countries.length > 0" :value="countries.length" :label="n('wrapped', 'country in your photos', 'countries in your photos', countries.length)" />
+					<BigNumber v-else :value="stats.photos.placeCount" :label="n('wrapped', 'place in your photos', 'places in your photos', stats.photos.placeCount)" />
+					<ul v-if="countries.length > 0" class="story__flags">
+						<li v-for="(country, i) in countries"
+							:key="country.code"
+							:style="{ animationDelay: `${300 + i * 90}ms` }">
+							<span class="story__flag" aria-hidden="true">{{ flag(country.code) }}</span>
+							<span>{{ country.name }}</span>
+						</li>
+					</ul>
+					<p v-if="topPlaces.length > 0" class="story__caption">
+						{{ t('wrapped', 'Favourite spots: {places}', { places: topPlaces.join(', ') }) }}
+					</p>
+				</template>
+
 				<template v-else-if="slide === 'summary'">
+					<ConfettiBurst />
 					<h2 class="story__title">
 						{{ t('wrapped', 'That was {year}', { year: stats.year }) }}
 					</h2>
@@ -214,10 +261,12 @@ import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { buildSlides, formatBytes, persona, type Stats } from '../slides.ts'
+import { buildSlides, flag, formatBytes, persona, type Stats } from '../slides.ts'
+import AnimatedBackdrop from './AnimatedBackdrop.vue'
 import BarChart from './BarChart.vue'
 import BigNumber from './BigNumber.vue'
 import CategoryBars from './CategoryBars.vue'
+import ConfettiBurst from './ConfettiBurst.vue'
 import YearHeatmap from './YearHeatmap.vue'
 
 const props = defineProps<{ stats: Stats, refreshing: boolean, refreshError: string }>()
@@ -244,6 +293,19 @@ const hourLabels = Array.from({ length: 24 }, (_, h) => new Intl.DateTimeFormat(
 const formatDate = (date: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 const formatTimestamp = (seconds: number) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(seconds * 1000)
 const previewUrl = (fileId: number) => `${generateUrl('/core/preview')}?${new URLSearchParams({ fileId: String(fileId), x: '256', y: '256', a: '0' })}`
+
+const regionNames = new Intl.DisplayNames(locale, { type: 'region' })
+const countries = computed(() => Object.keys(props.stats.photos.countries)
+	.map((code) => ({ code, name: regionNames.of(code.toUpperCase()) ?? code })))
+const topPlaces = computed(() => Object.keys(props.stats.photos.topPlaces).slice(0, 3))
+
+function breakdown(person: Stats['people'][number]): string {
+	return [
+		person.shares > 0 ? n('wrapped', '%n share', '%n shares', person.shares) : '',
+		person.calls > 0 ? n('wrapped', '%n call', '%n calls', person.calls) : '',
+		person.messages > 0 ? n('wrapped', '%n message', '%n messages', person.messages) : '',
+	].filter(Boolean).join(' · ')
+}
 
 function personaLabel(hour: number): string {
 	return {
@@ -276,6 +338,9 @@ const tiles = computed(() => {
 		[activity?.edited, t('wrapped', 'edits saved')],
 		[sharing.created, t('wrapped', 'shares')],
 		[talk?.total, t('wrapped', 'messages')],
+		[props.stats.calls?.minutes, t('wrapped', 'minutes in calls')],
+		[(activity?.tasksCompleted ?? 0) + (activity?.deck?.cardsDone ?? 0), t('wrapped', 'things done')],
+		[countries.value.length, t('wrapped', 'countries')],
 		[calendar?.total, t('wrapped', 'events')],
 		[photos.total, t('wrapped', 'photos')],
 	]
@@ -322,44 +387,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 	cursor: pointer;
 	user-select: none;
 	isolation: isolate;
-}
-
-.story__backdrop {
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background: linear-gradient(135deg,
-		color-mix(in oklab, var(--color-primary-element) 75%, black),
-		color-mix(in oklab, var(--color-primary-element) 35%, black));
-	filter: hue-rotate(var(--hue));
-	transition: filter 600ms ease;
-}
-
-.story__blob {
-	position: absolute;
-	width: 60vmax;
-	height: 60vmax;
-	border-radius: 50%;
-	background: var(--color-primary-element);
-	filter: blur(80px);
-	opacity: 0.45;
-	animation: drift 18s ease-in-out infinite alternate;
-}
-
-.story__blob--one {
-	top: -30vmax;
-	left: -20vmax;
-}
-
-.story__blob--two {
-	right: -25vmax;
-	bottom: -35vmax;
-	background: color-mix(in oklab, var(--color-primary-element) 50%, white);
-	animation-duration: 23s;
-}
-
-@keyframes drift {
-	to { transform: translate(10vmax, 8vmax) scale(1.15); }
 }
 
 .story__progress {
@@ -432,15 +459,45 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .story__people {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: flex-end;
 	justify-content: center;
-	gap: 24px;
+	gap: 32px;
+	margin: 0;
+	list-style: none;
 }
 
-.story__people li {
+.story__people li,
+.story__flags li {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 8px;
+	gap: 6px;
+	animation: pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+
+.story__person--first {
+	order: -1;
+	font-size: 1.2em;
+}
+
+.story__breakdown {
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+.story__flags {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 20px;
+	max-width: 720px;
+	margin: 0;
+	list-style: none;
+}
+
+.story__flag {
+	font-size: 3.5rem;
+	line-height: 1;
 }
 
 .story__collage {
@@ -495,6 +552,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 	padding: 0 24px 24px;
 }
 
+.story__slide > * {
+	animation: rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.story__slide > :nth-child(2) { animation-delay: 120ms; }
+.story__slide > :nth-child(3) { animation-delay: 240ms; }
+.story__slide > :nth-child(4) { animation-delay: 360ms; }
+.story__slide > :nth-child(5) { animation-delay: 480ms; }
+.story__slide > :nth-child(6) { animation-delay: 600ms; }
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(28px);
+	}
+}
+
 .slide-enter-active,
 .slide-leave-active {
 	transition: opacity 350ms ease, transform 350ms ease;
@@ -511,7 +585,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.story__blob,
+	.story__slide > *,
+	.story__people li,
+	.story__flags li,
 	.story__collage img {
 		animation: none;
 	}

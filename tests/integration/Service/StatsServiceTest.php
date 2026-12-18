@@ -68,7 +68,7 @@ class StatsServiceTest extends TestCase {
 		return (new \DateTimeImmutable(($this->year - 1) . '-06-01', new \DateTimeZone('UTC')))->getTimestamp();
 	}
 
-	private function activity(string $actor, string $type, int $timestamp, string $file = ''): void {
+	private function activity(string $actor, string $type, int $timestamp, string $file = '', string $subject = 'changed_self', array $params = [], string $app = 'files'): void {
 		$qb = Server::get(IDBConnection::class)->getQueryBuilder();
 		$qb->insert('activity')->values([
 			'timestamp' => $qb->createNamedParameter($timestamp),
@@ -76,9 +76,9 @@ class StatsServiceTest extends TestCase {
 			'type' => $qb->createNamedParameter($type),
 			'user' => $qb->createNamedParameter($actor),
 			'affecteduser' => $qb->createNamedParameter($this->user->getUID()),
-			'app' => $qb->createNamedParameter('files'),
-			'subject' => $qb->createNamedParameter('changed_self'),
-			'subjectparams' => $qb->createNamedParameter('[]'),
+			'app' => $qb->createNamedParameter($app),
+			'subject' => $qb->createNamedParameter($subject),
+			'subjectparams' => $qb->createNamedParameter(json_encode($params)),
 			'message' => $qb->createNamedParameter(''),
 			'messageparams' => $qb->createNamedParameter('[]'),
 			'file' => $qb->createNamedParameter($file),
@@ -174,13 +174,40 @@ class StatsServiceTest extends TestCase {
 			$this->activity($uid, 'file_changed', $this->at('03-03 22:00'), '/b.md');
 			$this->activity($friend, 'file_changed', $this->at('03-03 22:00'), '/a.md');
 			$this->activity($uid, 'file_changed', $this->lastYear(), '/a.md');
+			$this->activity($uid, 'calendar_todo', $this->at('01-10 10:00'), '', 'object_update_todo_completed_self', ['object' => ['id' => 'task-1']], 'dav');
+			$this->activity($uid, 'calendar_todo', $this->at('01-10 10:01'), '', 'object_update_todo_completed_self', ['object' => ['id' => 'task-1']], 'dav');
+			$this->activity($uid, 'calendar_todo', $this->at('01-10 10:05'), '', 'object_add_todo_self', [], 'dav');
+			$this->activity($uid, 'deck', $this->at('01-10 11:00'), '', 'card_create', ['board' => ['id' => 1, 'title' => 'Launch']], 'deck');
+			$this->activity($uid, 'deck', $this->at('03-02 11:00'), '', 'card_create', ['board' => ['id' => 1, 'title' => 'Launch']], 'deck');
+			$this->activity($uid, 'deck', $this->at('03-02 12:00'), '', 'card_update_done', ['board' => ['id' => 1, 'title' => 'Launch'], 'card' => ['id' => 5], 'after' => '2026-03-02'], 'deck');
+			$this->activity($uid, 'deck', $this->at('03-02 12:30'), '', 'card_update_done', ['board' => ['id' => 1, 'title' => 'Launch'], 'card' => ['id' => 6], 'after' => null], 'deck');
+			$this->activity($uid, 'deck', $this->at('03-03 12:00'), '', 'card_create', ['board' => ['id' => 2, 'title' => 'Home']], 'deck');
+			foreach ([$this->at('05-05 10:00'), $this->at('05-06 10:00'), $this->lastYear()] as $i => $time) {
+				$this->activity('', 'spreed', $time, '', 'call', ['room' => 7, 'users' => [$uid, $friend], 'duration' => 600 - $i * 120], 'spreed');
+			}
+			// missed one-to-one call: only the caller was in it
+			$this->activity('', 'spreed', $this->at('05-07 10:00'), '', 'call', ['room' => 7, 'users' => [$uid], 'duration' => 30], 'spreed');
+		}
+
+		$photo = $folder->get('photo.jpg');
+		foreach (['photos-place' => 'Lisbon', 'photos-place-country' => 'PT'] as $key => $value) {
+			$qb = Server::get(IDBConnection::class)->getQueryBuilder();
+			$qb->insert('files_metadata_index')->values([
+				'file_id' => $qb->createNamedParameter($photo->getId()),
+				'meta_key' => $qb->createNamedParameter($key),
+				'meta_value_string' => $qb->createNamedParameter($value),
+			])->executeStatement();
 		}
 
 		$stats = Server::get(StatsService::class)->compute($uid, $this->year);
 
 		if ($apps->isEnabledForUser('activity')) {
-			$this->assertSame(4, $stats['activity']['total']);
+			$this->assertSame(12, $stats['activity']['total']);
 			$this->assertSame(3, $stats['activity']['activeDays']);
+			$this->assertSame(1, $stats['activity']['tasksCompleted']);
+			$this->assertSame(['cardsCreated' => 3, 'cardsDone' => 1, 'topBoard' => 'Launch'], $stats['activity']['deck']);
+			$this->assertSame(['count' => 2, 'minutes' => 18, 'longestMinutes' => 10, 'people' => [$friend => 2]], $stats['calls']);
+			$this->assertSame(['uid' => $friend, 'displayName' => $friend, 'shares' => 3, 'calls' => 2, 'messages' => 0], $stats['people'][0]);
 			$this->assertSame(1, $stats['activity']['created']);
 			$this->assertSame(3, $stats['activity']['edited']);
 			$this->assertSame(['name' => 'a.md', 'edits' => 2], $stats['activity']['mostEdited']);
@@ -206,6 +233,9 @@ class StatsServiceTest extends TestCase {
 		$this->assertSame(1, $stats['files']['categories']['images']['files']);
 
 		$this->assertSame(1, $stats['photos']['total']);
-		$this->assertSame([$folder->get('photo.jpg')->getId()], $stats['photos']['samples']);
+		$this->assertSame([$photo->getId()], $stats['photos']['samples']);
+		$this->assertSame(['PT' => 1], $stats['photos']['countries']);
+		$this->assertSame(['Lisbon' => 1], $stats['photos']['topPlaces']);
+		$this->assertSame(1, $stats['photos']['placeCount']);
 	}
 }

@@ -37,7 +37,7 @@ test('the story opens and can be stepped through to the summary', async ({ page 
 	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()
 
 	const summary = page.getByRole('heading', { name: `That was ${YEAR}` })
-	for (let i = 0; i < 10 && !(await summary.isVisible()); i++) {
+	for (let i = 0; i < 20 && !(await summary.isVisible()); i++) {
 		await page.keyboard.press('ArrowRight')
 		await page.waitForTimeout(400)
 	}

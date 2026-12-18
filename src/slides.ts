@@ -30,7 +30,16 @@ export interface Stats {
 		edited: number
 		deleted: number
 		mostEdited: { name: string, edits: number } | null
+		tasksCompleted: number
+		deck: { cardsCreated: number, cardsDone: number, topBoard: string | null } | null
 	}) | null
+	calls: {
+		count: number
+		minutes: number
+		longestMinutes: number
+		people: Record<string, number>
+	} | null
+	people: (Person & { calls: number, messages: number })[]
 	files: {
 		touched: number
 		bytes: number
@@ -49,27 +58,37 @@ export interface Stats {
 		topConversation: { name: string, messages: number } | null
 	}) | null
 	calendar: Timeline
-	photos: Timeline & { samples: number[] }
+	photos: Timeline & {
+		samples: number[]
+		countries: Record<string, number>
+		placeCount: number
+		topPlaces: Record<string, number>
+	}
 }
 
-export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'sharing' | 'talk' | 'calendar' | 'photos' | 'summary'
+export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'done' | 'sharing' | 'people' | 'talk' | 'calls' | 'calendar' | 'photos' | 'places' | 'summary'
 
 /**
  * The slides worth showing: a slide is skipped when its app is off or it has
  * nothing to tell, so a quiet year still gets a story without empty pages.
  */
 export function buildSlides(stats: Stats): SlideId[] {
-	const { activity, files, sharing, talk, calendar, photos } = stats
+	const { activity, calls, files, sharing, talk, calendar, photos, people } = stats
+	const deck = activity?.deck
 	const slides: [SlideId, boolean][] = [
 		['intro', true],
 		['days', (activity?.activeDays ?? 0) > 0],
 		['files', (activity?.created ?? 0) + (activity?.edited ?? 0) > 0],
 		['rhythm', (activity?.total ?? 0) > 0],
 		['types', files.touched > 0],
+		['done', (activity?.tasksCompleted ?? 0) + (deck?.cardsCreated ?? 0) + (deck?.cardsDone ?? 0) > 0],
 		['sharing', sharing.created + sharing.received > 0],
+		['people', people.length > 0],
 		['talk', (talk?.total ?? 0) > 0],
+		['calls', (calls?.count ?? 0) > 0],
 		['calendar', (calendar?.total ?? 0) > 0],
 		['photos', photos.total > 0],
+		['places', photos.placeCount > 0],
 		['summary', true],
 	]
 	return slides.filter(([, show]) => show).map(([id]) => id)
@@ -105,4 +124,9 @@ export function formatBytes(bytes: number, locale?: string): string {
 		unitDisplay: 'short',
 		maximumFractionDigits: unit === 0 ? 0 : 1,
 	}).format(value)
+}
+
+/** Two-letter country code to its flag emoji, made of regional indicator symbols */
+export function flag(countryCode: string): string {
+	return [...countryCode.toUpperCase()].map((c) => String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65)).join('')
 }

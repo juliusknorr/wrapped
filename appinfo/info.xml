@@ -12,7 +12,7 @@
 
 Stats are computed once per year on first open and only ever shown to you.
 ]]></description>
-	<version>1.0.0</version>
+	<version>1.1.0</version>
 	<licence>agpl</licence>
 	<author>Julius Knorr</author>
 	<namespace>Wrapped</namespace>
