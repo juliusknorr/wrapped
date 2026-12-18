@@ -22,6 +22,17 @@ export interface Person {
 	shares: number
 }
 
+/** A named face in Recognize, its box relative to the photo */
+export interface Face {
+	name: string
+	photos: number
+	fileId: number
+	x: number
+	y: number
+	width: number
+	height: number
+}
+
 export type TileKey = 'activeDays' | 'edited' | 'shares' | 'messages' | 'callMinutes' | 'done' | 'countries' | 'events' | 'photos'
 
 export interface Stats {
@@ -74,9 +85,17 @@ export interface Stats {
 		placeCount: number
 		topPlaces: Record<string, number>
 	}
+	apps: {
+		notes: { edited: number, total: number } | null
+		mail: { sent: number, topRecipients: { name: string, mails: number }[] } | null
+		collectives: { pages: number, collectives: number, topCollective: string | null } | null
+		cookbook: { saved: number, total: number } | null
+		bookmarks: { added: number, topDomain: string | null } | null
+	}
+	faces: Face[]
 }
 
-export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'done' | 'sharing' | 'people' | 'talk' | 'calls' | 'calendar' | 'photos' | 'places' | 'facts' | 'summary'
+export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'done' | 'sharing' | 'people' | 'talk' | 'calls' | 'calendar' | 'photos' | 'faces' | 'places' | 'apps' | 'facts' | 'summary'
 
 /**
  * The slides worth showing: a slide is skipped when its app is off or it has
@@ -98,7 +117,9 @@ export function buildSlides(stats: Stats): SlideId[] {
 		['calls', (calls?.count ?? 0) > 0],
 		['calendar', (calendar?.total ?? 0) > 0],
 		['photos', photos.total > 0],
+		['faces', stats.faces.length > 0],
 		['places', photos.placeCount > 0],
+		['apps', Object.values(stats.apps).some(Boolean)],
 		['facts', funFacts(stats).length > 0],
 		['summary', true],
 	]
@@ -207,4 +228,26 @@ export function formatDuration(minutes: number, locale?: string): string {
 /** Two-letter country code to its flag emoji, made of regional indicator symbols */
 export function flag(countryCode: string): string {
 	return [...countryCode.toUpperCase()].map((c) => String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65)).join('')
+}
+
+/** How much room the face gets around it in the round crop */
+const FACE_ZOOM = 1.6
+
+/**
+ * CSS for a round crop of a face from its preview: the face box fills 1/FACE_ZOOM of the
+ * circle on each axis, centred where the photo allows. Works without knowing the photo's size.
+ */
+export function faceStyle(face: Pick<Face, 'x' | 'y' | 'width' | 'height'>): { backgroundSize: string, backgroundPosition: string } {
+	const axis = (start: number, size: number) => {
+		const scale = 1 / (size * FACE_ZOOM)
+		if (scale <= 1) {
+			return { size: 100, position: 50 }
+		}
+		const centred = ((start + size / 2) * scale - 0.5) / (scale - 1)
+		return { size: scale * 100, position: Math.min(Math.max(centred, 0), 1) * 100 }
+	}
+	const x = axis(face.x, face.width)
+	const y = axis(face.y, face.height)
+	const pct = (value: number) => `${Math.round(value * 100) / 100}%`
+	return { backgroundSize: `${pct(x.size)} ${pct(y.size)}`, backgroundPosition: `${pct(x.position)} ${pct(y.position)}` }
 }

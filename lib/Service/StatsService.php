@@ -35,13 +35,13 @@ use Sabre\VObject\Settings;
 class StatsService {
 	private const SHARE_TYPE_USER = 0;
 	private const SHARE_TYPE_USERGROUP = 2;
-	private const PHOTO_DATE_KEY = 'photos-original_date_time';
+	public const PHOTO_DATE_KEY = 'photos-original_date_time';
 	private const PHOTO_PLACE_KEY = 'photos-place';
 	private const PHOTO_COUNTRY_KEY = 'photos-place-country';
 	/** The running year keeps changing, so its cached stats expire */
 	private const CURRENT_YEAR_TTL = 86400;
 	/** Bump when the stats shape changes, so older cached stats are recomputed */
-	public const FORMAT = 4;
+	public const FORMAT = 5;
 
 	public function __construct(
 		private IDBConnection $db,
@@ -51,6 +51,7 @@ class StatsService {
 		private IMimeTypeLoader $mimeTypeLoader,
 		private IUserManager $userManager,
 		private IDateTimeZone $dateTimeZone,
+		private AppStats $apps,
 	) {
 	}
 
@@ -157,6 +158,16 @@ class StatsService {
 			'talk' => $enabled('spreed') ? $this->talk($userId, $start, $end, $timezone) : null,
 			'calendar' => $this->calendar($userId, $start, $end, $timezone),
 			'photos' => $this->photos($userId, $start, $end, $timezone),
+			'apps' => [
+				'notes' => $enabled('notes') ? $this->apps->notes($userId, $start, $end) : null,
+				'mail' => $enabled('mail') ? $this->apps->mail($userId, $start, $end) : null,
+				'collectives' => $enabled('collectives') ? $this->apps->collectives($userId, $start, $end) : null,
+				'cookbook' => $enabled('cookbook') ? $this->apps->cookbook($userId, $start, $end) : null,
+				'bookmarks' => $enabled('bookmarks') ? $this->apps->bookmarks($userId, $start, $end) : null,
+			],
+			// Memories reads the same tables, so they count while either app is around
+			'faces' => ($enabled('recognize') || $enabled('memories')) && $this->db->tableExists('recognize_face_clusters')
+				? $this->apps->faces($userId, $start, $end) : [],
 		];
 		$stats['people'] = $this->people($stats['sharing'], $stats['calls'], $stats['talk']);
 		return $stats;

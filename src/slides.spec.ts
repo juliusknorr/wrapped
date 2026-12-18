@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { cardLayout } from './card.ts'
-import { buildSlides, daysSoFar, yearChange, flag, formatBytes, formatChange, formatDuration, funFacts, percentChange, persona, type Stats, type Timeline } from './slides.ts'
+import { buildSlides, daysSoFar, faceStyle, yearChange, flag, formatBytes, formatChange, formatDuration, funFacts, percentChange, persona, type Stats, type Timeline } from './slides.ts'
 
 const empty: Timeline = {
 	total: 0,
@@ -36,6 +36,8 @@ function stats(overrides: Partial<Stats> = {}): Stats {
 		talk: null,
 		calendar: { ...empty, topEvents: [], longest: null, mostAttendees: null },
 		photos: { ...empty, samples: [], countries: {}, placeCount: 0, topPlaces: {} },
+		apps: { notes: null, mail: null, collectives: null, cookbook: null, bookmarks: null },
+		faces: [],
 		...overrides,
 	}
 }
@@ -63,6 +65,13 @@ describe('buildSlides', () => {
 			people: [{ uid: 'bob', displayName: 'Bob', shares: 0, calls: 1, messages: 0 }],
 			photos: { ...active, samples: [{ month: 0, fileId: 1 }], countries: {}, placeCount: 1, topPlaces: { Lisbon: 1 } },
 		}))).toEqual(['intro', 'days', 'rhythm', 'done', 'people', 'calls', 'photos', 'places', 'summary'])
+	})
+
+	it('adds faces after photos and one apps slide when any app has data', () => {
+		expect(buildSlides(stats({
+			faces: [{ name: 'Alex', photos: 3, fileId: 1, x: 0, y: 0, width: 0.2, height: 0.2 }],
+			apps: { notes: null, mail: null, collectives: null, cookbook: null, bookmarks: { added: 1, topDomain: null } },
+		}))).toEqual(['intro', 'faces', 'apps', 'summary'])
 	})
 
 	it('skips the files slide when there was activity but no file changes', () => {
@@ -172,5 +181,19 @@ describe('cardLayout', () => {
 			expect(box.x + box.width).toBeLessThanOrEqual(1000)
 			expect(box.y + box.height).toBeLessThanOrEqual(1350 - 140)
 		}
+	})
+})
+
+describe('faceStyle', () => {
+	it('centres a face in the middle of the photo', () => {
+		expect(faceStyle({ x: 0.45, y: 0.45, width: 0.1, height: 0.1 })).toEqual({ backgroundSize: '625% 625%', backgroundPosition: '50% 50%' })
+	})
+
+	it('keeps the crop inside the photo for a face at the edge', () => {
+		expect(faceStyle({ x: 0, y: 0.9, width: 0.1, height: 0.1 })).toEqual({ backgroundSize: '625% 625%', backgroundPosition: '0% 100%' })
+	})
+
+	it('shows the whole photo when the face nearly fills it', () => {
+		expect(faceStyle({ x: 0.1, y: 0.1, width: 0.8, height: 0.8 })).toEqual({ backgroundSize: '100% 100%', backgroundPosition: '50% 50%' })
 	})
 })

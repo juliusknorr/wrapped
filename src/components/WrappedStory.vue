@@ -254,6 +254,24 @@
 					</p>
 				</template>
 
+				<template v-else-if="slide === 'faces'">
+					<p class="story__kicker">
+						{{ t('wrapped', 'The faces of your year') }}
+					</p>
+					<ol class="story__people" role="list">
+						<li v-for="(face, i) in stats.faces"
+							:key="face.name"
+							:class="{ 'story__person--first': i === 0 }"
+							:style="{ animationDelay: `${300 + i * 140}ms` }">
+							<span class="story__face"
+								:style="{ backgroundImage: `url('${facePreviewUrl(face.fileId)}')`, ...faceStyle(face) }"
+								aria-hidden="true" />
+							<strong>{{ face.name }}</strong>
+							<span class="story__breakdown">{{ n('wrapped', '%n photo', '%n photos', face.photos) }}</span>
+						</li>
+					</ol>
+				</template>
+
 				<template v-else-if="slide === 'places'">
 					<BigNumber v-if="countries.length > 0" :value="countries.length" :label="n('wrapped', 'country in your photos', 'countries in your photos', countries.length)" />
 					<BigNumber v-else :value="stats.photos.placeCount" :label="n('wrapped', 'place in your photos', 'places in your photos', stats.photos.placeCount)" />
@@ -268,6 +286,20 @@
 					<p v-if="topPlaces.length > 0" class="story__caption">
 						{{ t('wrapped', 'Favourite spots: {places}', { places: topPlaces.join(', ') }) }}
 					</p>
+				</template>
+
+				<template v-else-if="slide === 'apps'">
+					<p class="story__kicker">
+						{{ t('wrapped', 'Around your apps') }}
+					</p>
+					<ul class="story__facts story__apps" role="list">
+						<li v-for="(row, i) in appRows"
+							:key="row.key"
+							:style="{ animationDelay: `${300 + i * 160}ms` }">
+							<NcIconSvgWrapper :path="row.icon" :size="32" class="story__tile-icon" />
+							<span>{{ row.text }}</span>
+						</li>
+					</ul>
 				</template>
 
 				<template v-else-if="slide === 'facts'">
@@ -355,8 +387,8 @@ import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { buildSlides, flag, formatBytes, formatChange, formatDuration, funFacts, persona, type FunFact, type Stats, type TileKey, yearChange } from '../slides.ts'
-import { mdiCalendar, mdiCalendarCheck, mdiCheckCircle, mdiEarth, mdiImage, mdiMessageText, mdiPencil, mdiPhone, mdiShareVariant } from '@mdi/js'
+import { buildSlides, faceStyle, flag, formatBytes, formatChange, formatDuration, funFacts, persona, type FunFact, type Stats, type TileKey, yearChange } from '../slides.ts'
+import { mdiBookmarkOutline, mdiBookOpenPageVariantOutline, mdiCalendar, mdiCalendarCheck, mdiCheckCircle, mdiChefHat, mdiEarth, mdiEmailFastOutline, mdiImage, mdiMessageText, mdiNoteTextOutline, mdiPencil, mdiPhone, mdiShareVariant } from '@mdi/js'
 import { renderCard } from '../card.ts'
 import AnimatedBackdrop from './AnimatedBackdrop.vue'
 import BarChart from './BarChart.vue'
@@ -406,6 +438,35 @@ const formatDate = (date: string) => new Intl.DateTimeFormat(locale, { day: 'num
 const formatTimestamp = (seconds: number) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(seconds * 1000)
 const fileUrl = (fileId: number) => generateUrl('/f/{fileId}', { fileId })
 const previewUrl = (fileId: number) => `${generateUrl('/core/preview')}?${new URLSearchParams({ fileId: String(fileId), x: '256', y: '256', a: '0' })}`
+
+// Keeps the photo's shape, so the face box maps onto it (see faceStyle)
+const facePreviewUrl = (fileId: number) => `${generateUrl('/core/preview')}?${new URLSearchParams({ fileId: String(fileId), x: '512', y: '512', a: '1' })}`
+
+/** One line per app that had something this year */
+const appRows = computed(() => {
+	const { notes, mail, collectives, cookbook, bookmarks } = props.stats.apps
+	const rows: { key: string, icon: string, text: string }[] = []
+	if (notes) {
+		rows.push({ key: 'notes', icon: mdiNoteTextOutline, text: n('wrapped', '%n note written or edited', '%n notes written or edited', notes.edited) })
+	}
+	if (mail) {
+		const sent = n('wrapped', '%n mail sent', '%n mails sent', mail.sent)
+		const names = mail.topRecipients.map((recipient) => recipient.name).join(', ')
+		rows.push({ key: 'mail', icon: mdiEmailFastOutline, text: names ? t('wrapped', '{sent}, mostly to {names}', { sent, names }) : sent })
+	}
+	if (collectives) {
+		const pages = n('wrapped', '%n page shaped in Collectives', '%n pages shaped in Collectives', collectives.pages)
+		rows.push({ key: 'collectives', icon: mdiBookOpenPageVariantOutline, text: collectives.topCollective ? t('wrapped', '{pages}, most in {collective}', { pages, collective: collectives.topCollective }) : pages })
+	}
+	if (cookbook) {
+		rows.push({ key: 'cookbook', icon: mdiChefHat, text: n('wrapped', '%n recipe saved', '%n recipes saved', cookbook.saved) })
+	}
+	if (bookmarks) {
+		const added = n('wrapped', '%n bookmark added', '%n bookmarks added', bookmarks.added)
+		rows.push({ key: 'bookmarks', icon: mdiBookmarkOutline, text: bookmarks.topDomain ? t('wrapped', '{added}, most from {domain}', { added, domain: bookmarks.topDomain }) : added })
+	}
+	return rows
+})
 
 const regionNames = new Intl.DisplayNames(locale, { type: 'region' })
 const countries = computed(() => Object.keys(props.stats.photos.countries)
@@ -791,6 +852,28 @@ a.story__ranking-name {
 
 .story__tile-icon {
 	opacity: 0.85;
+}
+
+.story__apps li {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	text-align: start;
+}
+
+.story__face {
+	display: block;
+	width: 96px;
+	height: 96px;
+	border-radius: 50%;
+	background-color: rgb(255 255 255 / 14%);
+	background-repeat: no-repeat;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+.story__person--first .story__face {
+	width: 144px;
+	height: 144px;
 }
 
 .story__actions {

@@ -25,7 +25,9 @@ Each slide only shows up when there is something to tell, so a quiet year still 
 | Calls | Minutes in calls and your longest call | Activity, Talk |
 | Calendar | Events, your most frequent ones (every repeat counts), the longest and the biggest | Calendar |
 | Photos | Photos and videos, one for every month | Photos, for the date taken |
+| Faces | The 3 people you named most often in this year's photos, with a round crop of their face | Recognize or Memories, faces you named |
 | Places | Countries as flags and your favourite spots | Photos with places |
+| Around your apps | Notes written or edited, mails sent and to whom, Collectives pages, recipes saved, bookmarks added | Notes, Mail, Collectives, Cookbook, Bookmarks |
 | Fun facts | How much of the year you showed up, your calls in movies, your most productive weekday | Activity, Talk |
 | Summary | The year in numbers, with the change against last year | |
 
@@ -33,6 +35,7 @@ Each slide only shows up when there is something to tell, so a quiet year still 
 | --- | --- |
 | ![Intro slide: Your 2026, wrapped](screenshots/intro.jpg) | ![Calendar slide: 64 events, top events by how often they happen, longest and biggest event](screenshots/calendar.jpg) |
 | ![Files slide: files created, edits saved and the three most edited files](screenshots/files.jpg) | ![Sharing slide: shares created and received, the three people shared with most](screenshots/sharing.jpg) |
+| ![Faces slide: the three cats named most often in this year's photos, as round face crops](screenshots/faces.jpg) | ![Around your apps slide: notes, mails sent, Collectives pages, recipes and bookmarks](screenshots/apps.jpg) |
 
 ![Summary slide: the year in numbers](screenshots/summary.jpg)
 
@@ -44,9 +47,10 @@ Look back at earlier years with the year picker on the first and last slide. Ste
 
 ## Privacy
 
-- Your story is only ever shown to you. There is no admin view and nothing to share
+- Your story is only ever shown to you. There is no admin view, and nothing leaves your story unless you share the card
 - Everything is computed on your own server, from data Nextcloud already has. Wrapped makes no external requests
-- The share card only contains what you see on it, and only leaves your device if you share it
+- The share card only contains what you see on it, and only leaves your device if you share it. Faces, names and mail recipients never go on it
+- Faces only show people you named yourself in Recognize or Memories. Unnamed faces, and names Recognize took from your contacts on its own, are left out
 - Stats are computed the first time you open Wrapped and cached in your user settings. The running year refreshes after a day, and "Recalculate" on the last slide refreshes it right away
 
 ## Install
@@ -69,6 +73,9 @@ Admins can turn off the yearly notification with `occ config:app:set wrapped not
 - Activity keeps 365 days of history by default (`activity_expire_days`), so earlier years may be incomplete. Wrapped says so on those years and leaves activity numbers out of the comparison with last year
 - File types count files changed this year, not only the ones created this year
 - Countries and flags need Photos 36 or newer. Older versions show place names only
+- Mail only knows the mails it has synced, so sent mails are a lower bound
+- Collectives counts the pages whose last change this year was yours, so pages someone else edited after you are left out
+- Notes and recipes count files changed this year in the folders set in Notes and Cookbook
 
 ## Development
 

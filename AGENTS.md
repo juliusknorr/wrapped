@@ -8,6 +8,7 @@ Personal year in review for Nextcloud 32+: PHP backend computes one user's stats
 
 ## Layout
 - `lib/Service/StatsService.php`: one method per source (activity, files, sharing, Talk, calendar, photos), result cached per user and year in lazy user config (`wrapped` / `stats_<year>`)
+- `lib/Service/AppStats.php`: Notes, Mail, Collectives, Cookbook, Bookmarks and named Recognize faces, each null or empty without data; StatsService only calls them when the app is enabled
 - `lib/Service/Timeline.php`: buckets timestamps by day/month/weekday/hour in the user's timezone
 - `lib/Controller/StatsController.php`: `GET /api/stats/{year}`, `POST /api/stats/{year}/refresh` (rate limited)
 - `src/slides.ts`: which slides to show, persona, byte formatting. `src/components/WrappedStory.vue`: the slides
@@ -17,7 +18,7 @@ Personal year in review for Nextcloud 32+: PHP backend computes one user's stats
 
 ## Rules
 - Every query filters by the user on an indexed column and is bounded to the year. Stream rows, never load a user's table into memory
-- Tables of other apps (`activity`, `comments`, `talk_rooms`, `calendarobjects`, `files_metadata_index`) are read directly: check their schema when bumping the supported range
+- Tables of other apps (`activity`, `comments`, `talk_rooms`, `calendarobjects`, `files_metadata_index`, `mail_*`, `collectives*`, `circles_circle`, `bookmarks`, `recognize_face_*`) are read directly: check their schema when bumping the supported range
 - Slides use `@nextcloud/vue` components and plain SVG/CSS, no chart library. Respect `prefers-reduced-motion`
 
 ## Commands
@@ -35,4 +36,6 @@ Personal year in review for Nextcloud 32+: PHP backend computes one user's stats
 ## Known limits
 - File types use `mtime`, so "touched this year", not "created"
 - Calendar counts every occurrence of a repeating series inside the year (Sabre expand), skipping cancelled ones and occurrences that started the year before
+- `collectives_pages` has no index on `last_user_id`: the Collectives query scans that table once per computation
+- Integration tests wipe admin's files in a shared test instance; `AppStatsTest` creates Recognize's tables itself when the app is missing
 - Activity history expires after `activity_expire_days` (default 365), so past years are partial

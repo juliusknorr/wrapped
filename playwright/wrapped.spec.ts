@@ -112,3 +112,35 @@ test('the summary card downloads as a PNG when sharing fails', async ({ page }) 
 		await file.saveAs(process.env.CARD_OUT)
 	}
 })
+
+test('named faces and the other apps get their own slides', async ({ page }) => {
+	await page.goto('apps/wrapped/')
+	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()
+	const faces = page.getByText('The faces of your year')
+	const apps = page.getByText('Around your apps')
+	const summary = page.getByRole('heading', { name: `That was ${YEAR}` })
+	const seen = { faces: false, apps: false }
+	for (let i = 0; i < 25 && !(await summary.isVisible()); i++) {
+		if (await faces.isVisible()) {
+			seen.faces = true
+			const crops = page.locator('.story__face')
+			await expect(crops.first()).toHaveCSS('background-image', /core\/preview/)
+			if (process.env.SHOTS) {
+				await page.waitForTimeout(1200)
+				await page.screenshot({ path: `${process.env.SHOTS}/faces.png` })
+			}
+		}
+		if (await apps.isVisible()) {
+			seen.apps = true
+			await expect(page.locator('.story__apps li')).not.toHaveCount(0)
+			if (process.env.SHOTS) {
+				await page.waitForTimeout(1500)
+				await page.screenshot({ path: `${process.env.SHOTS}/apps.png` })
+			}
+		}
+		await page.keyboard.press('ArrowRight')
+		await page.waitForTimeout(400)
+	}
+	test.skip(!seen.faces && !seen.apps, 'needs Recognize faces or app data (demo seed_apps.php)')
+	expect(seen).toEqual({ faces: true, apps: true })
+})
