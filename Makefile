@@ -28,7 +28,7 @@ appstore: check-manifest build
 	rm -rf $(build_dir)/$(app_name)
 	mkdir -p $(build_dir)/artifacts $(build_dir)/$(app_name)
 	rsync -a --exclude-from=.nextcloudignore ./ $(build_dir)/$(app_name)/
-	tar -czf $(artifact) -C $(build_dir) $(app_name)
+	COPYFILE_DISABLE=1 tar --exclude "._*" -czf $(artifact) -C $(build_dir) $(app_name)
 	@echo "$(artifact)"
 	@tar -tzf $(artifact) | grep -cE '\.(php|mjs|css|xml)$$' | xargs printf '%s runtime files packaged\n'
 

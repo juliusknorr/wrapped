@@ -31,3 +31,5 @@
 /vite.config.js
 /tsconfig.json
 /AGENTS.md
+/._*
+._*
