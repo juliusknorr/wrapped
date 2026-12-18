@@ -4,18 +4,68 @@
 -->
 # Wrapped
 
-Your year in Nextcloud as full-screen story slides: active days, files created and edited, file types, sharing, Talk messages, calendar events and photos.
+Your year in Nextcloud, told as a story. Wrapped turns what you did in your cloud this year into full-screen slides: the days you were active, the files you kept coming back to, the people you worked with, your meetings and the photos you took.
 
-Stats are computed on first open, cached for the year and only shown to you. Use "Recalculate" on the last slide to refresh them.
+![Photos slide: one photo for every month of the year](screenshots/photos.jpg)
 
-## Screenshots
+## What's in your story
+
+Each slide only shows up when there is something to tell, so a quiet year still gets a story without empty pages.
+
+| Slide | What it shows | Needs |
+| --- | --- | --- |
+| Active days | A heatmap of every day you were active, your busiest day | Activity |
+| Files | Files created and edits saved, your 3 most edited files | Activity |
+| Rhythm | Your hour of the day: early bird, daytime hero, evening regular or night owl | Activity |
+| File types | Documents, spreadsheets, images and more that you added or changed, storage used | |
+| Done | Tasks completed and Deck cards finished, your busiest board | Activity, plus Tasks or Deck |
+| Sharing | Shares created and received, the 3 people you shared with most | |
+| People | The people who made your year, from shares, calls and chats | |
+| Talk | Messages sent, your favourite conversation, your chattiest hour | Talk |
+| Calls | Minutes in calls and your longest call | Activity, Talk |
+| Calendar | Events, your most frequent ones (every repeat counts), the longest and the biggest | Calendar |
+| Photos | Photos and videos, one for every month | Photos, for the date taken |
+| Places | Countries as flags and your favourite spots | Photos with places |
+| Summary | The year in numbers | |
 
 | | |
 | --- | --- |
 | ![Intro slide: Your 2026, wrapped](screenshots/intro.jpg) | ![Calendar slide: 64 events, top events by how often they happen, longest and biggest event](screenshots/calendar.jpg) |
-| ![Photos slide: one photo per month of the year](screenshots/photos.jpg) | ![Files slide: files created, edits saved and the three most edited files](screenshots/files.jpg) |
-| ![Sharing slide: shares created and received, the three people shared with most](screenshots/sharing.jpg) | ![Summary slide: the year in numbers](screenshots/summary.jpg) |
+| ![Files slide: files created, edits saved and the three most edited files](screenshots/files.jpg) | ![Sharing slide: shares created and received, the three people shared with most](screenshots/sharing.jpg) |
 
-Screenshots use demo data. Cat photos from [placecats.com](https://placecats.com/) by Jim, starring [Millie and Neo](https://www.instagram.com/millieandneo/) and friends.
+![Summary slide: the year in numbers](screenshots/summary.jpg)
 
-Development: see [AGENTS.md](AGENTS.md).
+Step through with the arrow keys, the buttons, or by tapping: the left third of the screen goes back, the rest goes forward. The slowly moving background stays still when your system asks for reduced motion.
+
+## Privacy
+
+- Your story is only ever shown to you. There is no admin view and nothing to share
+- Everything is computed on your own server, from data Nextcloud already has. Wrapped makes no external requests
+- Stats are computed the first time you open Wrapped and cached in your user settings. The running year refreshes after a day, and "Recalculate" on the last slide refreshes it right away
+
+## Install
+
+Requires Nextcloud 32 to 36. Wrapped is not in the App Store yet. Until then, build it from source in your apps folder (usually `apps` or `apps-extra`):
+
+```sh
+git clone https://github.com/juliusknorr/wrapped.git
+cd wrapped
+npm ci && npm run build
+php ../../occ app:enable wrapped
+```
+
+Then open Wrapped from the app menu.
+
+## Known limits
+
+- Activity keeps 365 days of history by default (`activity_expire_days`), so earlier years may be incomplete
+- File types count files changed this year, not only the ones created this year
+- Countries and flags need Photos 36 or newer. Older versions show place names only
+
+## Development
+
+See [AGENTS.md](AGENTS.md) for the layout, rules and commands. Issues and pull requests are welcome at [github.com/juliusknorr/wrapped](https://github.com/juliusknorr/wrapped/issues).
+
+## Credits
+
+Licensed under [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt). Screenshots use demo data. The cat photos come from [placecats.com](https://placecats.com/) by Jim, starring [Millie and Neo](https://www.instagram.com/millieandneo/) and friends.

@@ -8,9 +8,16 @@
 	<id>wrapped</id>
 	<name>Wrapped</name>
 	<summary>Your year in Nextcloud, as a story</summary>
-	<description><![CDATA[A personal look back at your year: active days, files you created and edited, what you shared and with whom, Talk messages, calendar events and photos, shown as full-screen story slides.
+	<description><![CDATA[Your year in Nextcloud, told as a story. Wrapped turns what you did in your cloud this year into full-screen slides:
 
-Stats are computed once per year on first open and only ever shown to you.
+- the days you were active and your hour of the day
+- the files you kept coming back to and what kinds of files you worked on
+- what you shared, and the people who made your year through shares, calls and chats
+- Talk messages and calls, tasks and Deck cards you finished
+- your most frequent meetings, your longest event and your biggest one
+- one photo for every month, and the places you visited
+
+Slides only show up when there is something to tell. Your story is computed on your own server and only ever shown to you.
 ]]></description>
 	<version>1.2.0</version>
 	<licence>agpl</licence>
