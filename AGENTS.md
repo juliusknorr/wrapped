@@ -1,0 +1,34 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Julius Knorr
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+# Wrapped
+
+Personal year in review for Nextcloud 32+: PHP backend computes one user's stats, Vue 3 frontend shows them as story slides.
+
+## Layout
+- `lib/Service/StatsService.php`: one method per source (activity, files, sharing, Talk, calendar, photos), result cached per user and year in lazy user config (`wrapped` / `stats_<year>`)
+- `lib/Service/Timeline.php`: buckets timestamps by day/month/weekday/hour in the user's timezone
+- `lib/Controller/StatsController.php`: `GET /api/stats/{year}`, `POST /api/stats/{year}/refresh` (rate limited)
+- `src/slides.ts`: which slides to show, persona, byte formatting. `src/components/WrappedStory.vue`: the slides
+
+## Rules
+- Every query filters by the user on an indexed column and is bounded to the year. Stream rows, never load a user's table into memory
+- Tables of other apps (`activity`, `comments`, `talk_rooms`, `calendarobjects`, `files_metadata_index`) are read directly: check their schema when bumping the supported range
+- Slides use `@nextcloud/vue` components and plain SVG/CSS, no chart library. Respect `prefers-reduced-motion`
+
+## Commands
+- `composer install`, `npm ci`
+- `npm run build`, `npm test` (Vitest), `npm run typecheck`
+- `composer test:unit` (no server needed), `composer psalm`, `composer cs:check` (PHP 8.6 needs `PHP_CS_FIXER_IGNORE_ENV=1`)
+- `composer test:integration` and `npx playwright test` need a running Nextcloud with the app installed (`tests/bootstrap.php` expects the app 3 levels below the server root, e.g. `apps-extra/wrapped`). Playwright: `PLAYWRIGHT_BASE_URL=http://localhost:8089`
+- CI runs only cs, psalm, unit, typecheck, Vitest and build: run the integration and Playwright suites by hand before merging
+- Don't claim a suite passes you could not run
+
+## Generated, don't edit
+- `js/`, `css/` (Vite output), `l10n/` (Transifex)
+
+## Known limits
+- File types use `mtime`, so "touched this year", not "created"
+- Recurring calendar series count once, in the year they started
+- Activity history expires after `activity_expire_days` (default 365), so past years are partial

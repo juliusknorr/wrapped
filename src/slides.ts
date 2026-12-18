@@ -1,0 +1,108 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Julius Knorr
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+export interface Timeline {
+	total: number
+	activeDays: number
+	days: Record<string, number>
+	months: number[]
+	weekdays: number[]
+	hours: number[]
+	busiestDay: { date: string, count: number } | null
+	busiestMonth: number | null
+	peakHour: number | null
+}
+
+export interface Person {
+	uid: string
+	displayName: string
+	shares: number
+}
+
+export interface Stats {
+	year: number
+	generatedAt: number
+	timezone: string
+	activity: (Timeline & {
+		created: number
+		edited: number
+		deleted: number
+		mostEdited: { name: string, edits: number } | null
+	}) | null
+	files: {
+		touched: number
+		bytes: number
+		storageUsed: number
+		categories: Record<string, { files: number, bytes: number }>
+	}
+	sharing: {
+		created: number
+		links: number
+		received: number
+		topRecipients: Person[]
+		topSharers: Person[]
+	}
+	talk: (Timeline & {
+		conversations: number
+		topConversation: { name: string, messages: number } | null
+	}) | null
+	calendar: Timeline
+	photos: Timeline & { samples: number[] }
+}
+
+export type SlideId = 'intro' | 'days' | 'files' | 'rhythm' | 'types' | 'sharing' | 'talk' | 'calendar' | 'photos' | 'summary'
+
+/**
+ * The slides worth showing: a slide is skipped when its app is off or it has
+ * nothing to tell, so a quiet year still gets a story without empty pages.
+ */
+export function buildSlides(stats: Stats): SlideId[] {
+	const { activity, files, sharing, talk, calendar, photos } = stats
+	const slides: [SlideId, boolean][] = [
+		['intro', true],
+		['days', (activity?.activeDays ?? 0) > 0],
+		['files', (activity?.created ?? 0) + (activity?.edited ?? 0) > 0],
+		['rhythm', (activity?.total ?? 0) > 0],
+		['types', files.touched > 0],
+		['sharing', sharing.created + sharing.received > 0],
+		['talk', (talk?.total ?? 0) > 0],
+		['calendar', (calendar?.total ?? 0) > 0],
+		['photos', photos.total > 0],
+		['summary', true],
+	]
+	return slides.filter(([, show]) => show).map(([id]) => id)
+}
+
+export type Persona = 'early-bird' | 'daytime' | 'evening' | 'night-owl'
+
+export function persona(hour: number): Persona {
+	if (hour >= 5 && hour < 9) {
+		return 'early-bird'
+	}
+	if (hour >= 9 && hour < 18) {
+		return 'daytime'
+	}
+	if (hour >= 18 && hour < 22) {
+		return 'evening'
+	}
+	return 'night-owl'
+}
+
+const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const
+
+export function formatBytes(bytes: number, locale?: string): string {
+	let value = bytes
+	let unit = 0
+	while (value >= 1000 && unit < UNITS.length - 1) {
+		value /= 1000
+		unit++
+	}
+	return new Intl.NumberFormat(locale, {
+		style: 'unit',
+		unit: UNITS[unit],
+		unitDisplay: 'short',
+		maximumFractionDigits: unit === 0 ? 0 : 1,
+	}).format(value)
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Julius Knorr
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>wrapped</id>
+	<name>Wrapped</name>
+	<summary>Your year in Nextcloud, as a story</summary>
+	<description><![CDATA[A personal look back at your year: active days, files you created and edited, what you shared and with whom, Talk messages, calendar events and photos, shown as full-screen story slides.
+
+Stats are computed once per year on first open and only ever shown to you.
+]]></description>
+	<version>1.0.0</version>
+	<licence>agpl</licence>
+	<author>Julius Knorr</author>
+	<namespace>Wrapped</namespace>
+	<category>social</category>
+	<bugs>https://github.com/juliusknorr/wrapped/issues</bugs>
+	<dependencies>
+		<php min-version="8.2"/>
+		<nextcloud min-version="32" max-version="36"/>
+	</dependencies>
+	<navigations>
+		<navigation>
+			<id>wrapped</id>
+			<name>Wrapped</name>
+			<route>wrapped.page.index</route>
+			<icon>app.svg</icon>
+			<order>80</order>
+		</navigation>
+	</navigations>
+</info>
