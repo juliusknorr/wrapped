@@ -290,6 +290,7 @@
 					</h2>
 					<ul class="story__tiles">
 						<li v-for="tile in tiles" :key="tile.key">
+							<NcIconSvgWrapper :path="tile.icon" :size="28" class="story__tile-icon" />
 							<strong>{{ tile.value }}</strong>
 							<span>{{ tile.label }}</span>
 							<span v-if="tile.change !== null && stats.previous"
@@ -302,9 +303,20 @@
 					<p class="story__hint">
 						{{ t('wrapped', 'Calculated {date}', { date: formatTimestamp(stats.generatedAt) }) }}
 					</p>
-					<NcButton variant="secondary" :disabled="refreshing" @click="$emit('refresh')">
-						{{ t('wrapped', 'Recalculate') }}
-					</NcButton>
+					<div class="story__actions">
+						<NcButton variant="primary" :disabled="creatingCard" @click="shareCard">
+							<template #icon>
+								<NcIconSvgWrapper :path="mdiShareVariant" />
+							</template>
+							{{ t('wrapped', 'Share card') }}
+						</NcButton>
+						<NcButton variant="secondary" :disabled="refreshing" @click="$emit('refresh')">
+							{{ t('wrapped', 'Recalculate') }}
+						</NcButton>
+					</div>
+					<p v-if="shareError" role="alert">
+						{{ shareError }}
+					</p>
 					<p v-if="refreshError" role="alert">
 						{{ refreshError }}
 					</p>
@@ -344,6 +356,8 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { buildSlides, flag, formatBytes, formatChange, formatDuration, funFacts, persona, type FunFact, type Stats, type TileKey, yearChange } from '../slides.ts'
+import { mdiCalendar, mdiCalendarCheck, mdiCheckCircle, mdiEarth, mdiImage, mdiMessageText, mdiPencil, mdiPhone, mdiShareVariant } from '@mdi/js'
+import { renderCard } from '../card.ts'
 import AnimatedBackdrop from './AnimatedBackdrop.vue'
 import BarChart from './BarChart.vue'
 import BigNumber from './BigNumber.vue'
@@ -445,8 +459,56 @@ const tiles = computed(() => {
 	]
 	return rows
 		.filter((row): row is [TileKey, number, string] => typeof row[1] === 'number' && row[1] > 0)
-		.map(([key, value, label]) => ({ key, value: number.format(value), label, change: yearChange(value, previous?.tiles[key], props.stats.year) }))
+		.map(([key, value, label]) => ({ key, icon: tileIcons[key], value: number.format(value), label, change: yearChange(value, previous?.tiles[key], props.stats.year) }))
 })
+
+const tileIcons: Record<TileKey, string> = {
+	activeDays: mdiCalendarCheck,
+	edited: mdiPencil,
+	shares: mdiShareVariant,
+	messages: mdiMessageText,
+	callMinutes: mdiPhone,
+	done: mdiCheckCircle,
+	countries: mdiEarth,
+	events: mdiCalendar,
+	photos: mdiImage,
+}
+
+const creatingCard = ref(false)
+const shareError = ref('')
+
+/** The system share sheet where the browser shares files, a download otherwise or when sharing fails */
+async function shareCard() {
+	creatingCard.value = true
+	shareError.value = ''
+	try {
+		const title = t('wrapped', 'My {year}, wrapped', { year: props.stats.year })
+		const blob = await renderCard({
+			kicker: user.displayName,
+			title,
+			tiles: tiles.value.map(({ icon, value, label }) => ({ icon, value, label })),
+			footer: t('wrapped', 'Nextcloud Wrapped'),
+		})
+		const file = new File([blob], `wrapped-${props.stats.year}.png`, { type: 'image/png' })
+		if (navigator.canShare?.({ files: [file] })) {
+			try {
+				await navigator.share({ files: [file], title })
+				return
+			} catch (e) {
+				if ((e as Error).name === 'AbortError') {
+					return
+				}
+			}
+		}
+		const url = URL.createObjectURL(file)
+		Object.assign(document.createElement('a'), { href: url, download: file.name }).click()
+		setTimeout(() => URL.revokeObjectURL(url), 1000)
+	} catch {
+		shareError.value = t('wrapped', 'The card could not be created.')
+	} finally {
+		creatingCard.value = false
+	}
+}
 
 function go(step: number) {
 	index.value = Math.min(Math.max(index.value + step, 0), slides.value.length - 1)
@@ -725,6 +787,17 @@ a.story__ranking-name {
 	background: rgb(255 255 255 / 14%);
 	backdrop-filter: blur(8px);
 	animation: pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+
+.story__tile-icon {
+	opacity: 0.85;
+}
+
+.story__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;
 }
 
 .story__tiles strong {

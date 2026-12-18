@@ -120,6 +120,9 @@ class StatsServiceTest extends TestCase {
 
 		$config->setValueString($uid, 'wrapped', 'stats_' . $this->year, json_encode(['generatedAt' => time() - 2 * 86400, 'cached' => true, 'format' => StatsService::FORMAT]), true);
 		$this->assertArrayNotHasKey('cached', $service->get($uid, $this->year), 'a day-old running year recomputes');
+		$config->setValueString($uid, 'wrapped', 'stats_' . $this->year, json_encode(['generatedAt' => time() - 2 * 86400, 'cached' => true, 'format' => StatsService::FORMAT]), true);
+		$this->assertTrue($service->cached($uid, $this->year, true)['cached'] ?? false, 'the widget takes older stats');
+		$this->assertNull($service->cached($uid, $this->year), 'but the story does not');
 
 		$config->setValueString($uid, 'wrapped', 'stats_' . ($this->year - 1), json_encode(['generatedAt' => $this->at('01-05 00:00'), 'cached' => true, 'format' => StatsService::FORMAT]), true);
 		$this->assertTrue($service->get($uid, $this->year - 1)['cached'] ?? false, 'past years computed after they ended stay cached');

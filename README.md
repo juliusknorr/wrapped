@@ -36,12 +36,17 @@ Each slide only shows up when there is something to tell, so a quiet year still 
 
 ![Summary slide: the year in numbers](screenshots/summary.jpg)
 
+Share your year as an image with "Share card" on the last slide: your name, the year and your numbers, nothing else. It opens the system share sheet where the browser can share files, otherwise it downloads a PNG.
+
+From 15 December everyone who used Nextcloud this year gets a notification that their story is ready, and the Dashboard gets a Wrapped widget with a few of your numbers.
+
 Look back at earlier years with the year picker on the first and last slide. Step through with the arrow keys, the buttons, or by tapping: the left third of the screen goes back, the rest goes forward. The slowly moving background stays still when your system asks for reduced motion.
 
 ## Privacy
 
 - Your story is only ever shown to you. There is no admin view and nothing to share
 - Everything is computed on your own server, from data Nextcloud already has. Wrapped makes no external requests
+- The share card only contains what you see on it, and only leaves your device if you share it
 - Stats are computed the first time you open Wrapped and cached in your user settings. The running year refreshes after a day, and "Recalculate" on the last slide refreshes it right away
 
 ## Install
@@ -56,6 +61,8 @@ php ../../occ app:enable wrapped
 ```
 
 Then open Wrapped from the app menu.
+
+Admins can turn off the yearly notification with `occ config:app:set wrapped notify --value=no`.
 
 ## Known limits
 

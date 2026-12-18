@@ -16,6 +16,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
+use OCP\Notification\IManager;
 
 /**
  * Routes are declared as PHP attributes on the methods, which is the current idiom;
@@ -27,6 +28,8 @@ use OCP\IRequest;
 class PageController extends Controller {
 	public function __construct(
 		IRequest $request,
+		private IManager $notificationManager,
+		private ?string $userId,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -39,6 +42,13 @@ class PageController extends Controller {
 	#[NoCSRFRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/')]
 	public function index(): TemplateResponse {
+		if ($this->userId !== null) {
+			// Opening the story answers the "your year is wrapped" notification, also in January
+			$notification = $this->notificationManager->createNotification();
+			$notification->setApp(Application::APP_ID)
+				->setUser($this->userId);
+			$this->notificationManager->markProcessed($notification);
+		}
 		return new TemplateResponse(Application::APP_ID, 'index');
 	}
 }

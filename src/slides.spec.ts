@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { cardLayout } from './card.ts'
 import { buildSlides, daysSoFar, yearChange, flag, formatBytes, formatChange, formatDuration, funFacts, percentChange, persona, type Stats, type Timeline } from './slides.ts'
 
 const empty: Timeline = {
@@ -156,5 +157,20 @@ describe('yearChange', () => {
 		// 2 July 2026 is day 183 of 365: half a year of 50 projects to 100
 		expect(yearChange(50, 100, 2026, new Date(2026, 6, 2, 12))).toBe(0)
 		expect(yearChange(50, 100, 2026, new Date(2026, 2, 1))).toBeNull()
+	})
+})
+
+describe('cardLayout', () => {
+	it('fills two columns and centres a last odd tile inside the card', () => {
+		const boxes = cardLayout(5)
+		expect(boxes).toHaveLength(5)
+		expect(boxes[0].y).toBe(boxes[1].y)
+		expect(boxes[0].x).toBeLessThan(boxes[1].x)
+		expect(boxes[4].x + boxes[4].width / 2).toBe(540)
+		for (const box of cardLayout(9)) {
+			expect(box.x).toBeGreaterThanOrEqual(80)
+			expect(box.x + box.width).toBeLessThanOrEqual(1000)
+			expect(box.y + box.height).toBeLessThanOrEqual(1350 - 140)
+		}
 	})
 })

@@ -61,6 +61,12 @@ test('the year picker switches years and stays usable during a refresh', async (
 	const picker = page.getByRole('navigation', { name: 'Pick a year' })
 	test.skip(!(await picker.isVisible()), 'needs a user whose first login is before this year (demo seed_lastyear.php)')
 
+	// The notification links to its year, which still matters in January
+	await page.goto(`apps/wrapped/?year=${YEAR - 1}`)
+	await expect(page.getByRole('heading', { name: `Your ${YEAR - 1}, wrapped` })).toBeVisible({ timeout: 30_000 })
+	await page.goto('apps/wrapped/')
+	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()
+
 	const summary = page.getByRole('heading', { name: `That was ${YEAR}` })
 	for (let i = 0; i < 20 && !(await summary.isVisible()); i++) {
 		await page.keyboard.press('ArrowRight')
@@ -78,4 +84,31 @@ test('the year picker switches years and stays usable during a refresh', async (
 	await picker.getByRole('button', { name: String(YEAR - 1) }).click()
 	await expect(page.getByRole('heading', { name: `Your ${YEAR - 1}, wrapped` })).toBeVisible({ timeout: 30_000 })
 	await expect(page.getByRole('navigation', { name: 'Pick a year' }).getByRole('button', { name: String(YEAR - 1) })).toBeFocused()
+})
+
+test('the summary card downloads as a PNG when sharing fails', async ({ page }) => {
+	await page.goto('apps/wrapped/')
+	const summary = page.getByRole('heading', { name: `That was ${YEAR}` })
+	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()
+	for (let i = 0; i < 20 && !(await summary.isVisible()); i++) {
+		await page.keyboard.press('ArrowRight')
+		await page.waitForTimeout(400)
+	}
+	// A share sheet that refuses, as Safari does once the click is too long ago
+	await page.evaluate(() => {
+		Object.defineProperty(navigator, 'canShare', { value: () => true })
+		Object.defineProperty(navigator, 'share', { value: () => Promise.reject(new DOMException('gesture expired', 'NotAllowedError')) })
+	})
+	const download = page.waitForEvent('download')
+	await page.getByRole('button', { name: 'Share card' }).click()
+	const file = await download
+	expect(file.suggestedFilename()).toBe(`wrapped-${YEAR}.png`)
+	const bytes = await (await file.createReadStream()).toArray()
+	const png = Buffer.concat(bytes)
+	expect(png.subarray(1, 4).toString()).toBe('PNG')
+	expect(png.readUInt32BE(16)).toBe(1080)
+	expect(png.readUInt32BE(20)).toBe(1350)
+	if (process.env.CARD_OUT) {
+		await file.saveAs(process.env.CARD_OUT)
+	}
 })

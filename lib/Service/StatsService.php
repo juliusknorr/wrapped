@@ -113,18 +113,23 @@ class StatsService {
 		return $oldest === null || $oldest === false ? PHP_INT_MAX : (int)$oldest;
 	}
 
+	/** Cached stats of a year, null when they would have to be computed. $anyAge skips the freshness check */
+	public function cached(string $userId, int $year, bool $anyAge = false): ?array {
+		$cached = $this->userConfig->getValueString($userId, Application::APP_ID, 'stats_' . $year, '', true);
+		if ($cached === '') {
+			return null;
+		}
+		$stats = json_decode($cached, true, 512, JSON_THROW_ON_ERROR);
+		$yearEnded = $stats['generatedAt'] >= (new \DateTimeImmutable(($year + 1) . '-01-02 00:00:00', new \DateTimeZone('UTC')))->getTimestamp();
+		$fresh = $anyAge || $yearEnded || $stats['generatedAt'] > time() - self::CURRENT_YEAR_TTL;
+		return $fresh && ($stats['format'] ?? null) === self::FORMAT ? $stats : null;
+	}
+
 	private function load(string $userId, int $year, bool $refresh): array {
 		$key = 'stats_' . $year;
-		if (!$refresh) {
-			$cached = $this->userConfig->getValueString($userId, Application::APP_ID, $key, '', true);
-			if ($cached !== '') {
-				$stats = json_decode($cached, true, 512, JSON_THROW_ON_ERROR);
-				$yearEnded = $stats['generatedAt'] >= (new \DateTimeImmutable(($year + 1) . '-01-02 00:00:00', new \DateTimeZone('UTC')))->getTimestamp();
-				$fresh = $yearEnded || $stats['generatedAt'] > time() - self::CURRENT_YEAR_TTL;
-				if ($fresh && ($stats['format'] ?? null) === self::FORMAT) {
-					return $stats;
-				}
-			}
+		$stats = $refresh ? null : $this->cached($userId, $year);
+		if ($stats !== null) {
+			return $stats;
 		}
 
 		$stats = $this->compute($userId, $year);

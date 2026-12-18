@@ -12,7 +12,9 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://nextcloud.local'
 
 export default defineConfig({
 	testDir: './playwright',
-	fullyParallel: true,
+	// All specs share one account and SQLite test instances lock on parallel logins
+	fullyParallel: false,
+	workers: 1,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
 	reporter: process.env.CI ? [['dot'], ['github']] : [['list']],

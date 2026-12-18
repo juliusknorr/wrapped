@@ -39,7 +39,8 @@ import { onMounted, ref } from 'vue'
 import type { Stats } from './slides.ts'
 import WrappedStory from './components/WrappedStory.vue'
 
-const year = ref(new Date().getFullYear())
+// The notification links to its year, so it still opens the right story in January
+const year = ref(Number(new URLSearchParams(location.search).get('year')) || new Date().getFullYear())
 const stats = ref<Stats | null>(null)
 const error = ref('')
 const loading = ref(false)
