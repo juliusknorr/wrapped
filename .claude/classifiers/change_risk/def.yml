@@ -1,0 +1,6 @@
+version: 1
+description: "How risky is this Wrapped change to ship?"
+model: sonnet
+tools: [findings]
+outputs:
+  risk: { type: ordinal, values: [low, medium, high, critical] }

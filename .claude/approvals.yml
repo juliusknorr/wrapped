@@ -1,0 +1,29 @@
+version: 1
+mode: observe
+rules:
+  - purpose: "Julius approves every change. When Claude's review passes and the change is rated low risk with no open finding above low, nobody has to and Claude approves."
+    paths: ["**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [juliusknorr] }] }  # holds on a fail, medium or higher, and when a result is missing
+    override:
+      - { if: "claude/code_review = pass AND repo/change_risk = low AND repo/change_risk.severity <= low", verdict: { claude: approves, seats: 0 } }
+  - purpose: "Release, upgrade, dependency, CI and review-rule files always take Julius, whatever the classifier says."
+    paths:
+      - "**/.claude/**"
+      - "**/REVIEW.md"
+      - "**/.gitattributes"
+      - "**/.gitmodules"
+      - ".github/**"
+      - "AGENTS.md"
+      - "appinfo/**"
+      - "composer.json"
+      - "composer.lock"
+      - "package.json"
+      - "package-lock.json"
+      - "krankerl.toml"
+      - "vite.config.js"
+      - "Makefile"
+      - "RELEASING.md"
+      - ".nextcloudignore"
+      - "LICENSES/**"
+    nested: inherit
+    verdict: { claude: comments, seats: [{ count: 1, from: [juliusknorr] }] }
