@@ -19,11 +19,28 @@
 			:opacity="cell.opacity">
 			<title>{{ cell.date }}: {{ cell.count }}</title>
 		</rect>
+		<rect v-for="(cell, day) in streakCells"
+			:key="`streak-${cell.date}`"
+			:x="cell.column * STEP - 1"
+			:y="cell.row * STEP - 1"
+			:width="STEP - 1"
+			:height="STEP - 1"
+			rx="4"
+			class="heatmap__streak"
+			:style="{ animationDelay: `${traceDelay(day, streakCells.length)}ms` }" />
 	</svg>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ year: number, days: Record<string, number>, label: string }>()
+import { traceDelay } from '../visuals.ts'
+
+const props = defineProps<{
+	year: number
+	days: Record<string, number>
+	label: string
+	/** Traced in a highlight once the year has filled in */
+	streak?: { start: string, end: string } | null
+}>()
 
 const STEP = 15
 const max = Math.max(1, ...Object.values(props.days))
@@ -43,6 +60,8 @@ const cells = Array.from({ length }, (_, i) => {
 	}
 })
 const columns = cells[cells.length - 1].column + 1
+const streak = props.streak
+const streakCells = streak ? cells.filter(cell => cell.date >= streak.start && cell.date <= streak.end) : []
 </script>
 
 <style scoped>
@@ -62,7 +81,25 @@ const columns = cells[cells.length - 1].column + 1
 	from { transform: scale(0); }
 }
 
+.heatmap__streak {
+	fill: currentColor;
+	fill-opacity: 0.3;
+	stroke: currentColor;
+	stroke-width: 2;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: trace 450ms cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+}
+
+@keyframes trace {
+	from {
+		opacity: 0;
+		transform: scale(1.8);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.heatmap__cell { animation: none; }
+	.heatmap__cell,
+	.heatmap__streak { animation: none; }
 }
 </style>

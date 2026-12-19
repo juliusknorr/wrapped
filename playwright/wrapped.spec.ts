@@ -174,3 +174,48 @@ test('named faces and the other apps get their own slides', async ({ page }) => 
 	test.skip(!seen.faces && !seen.apps, 'needs Recognize faces or app data (demo seed_apps.php)')
 	expect(seen).toEqual({ faces: true, apps: true })
 })
+
+test('slides roll numbers, trace the streak, count down and run a clock', async ({ page }) => {
+	await page.route(`**/api/stats/${YEAR}`, async (route) => {
+		const response = await route.fetch()
+		const stats = await response.json()
+		stats.activity.activeDays = 1240
+		stats.activity.longestStreak = { days: 5, start: `${YEAR}-03-02`, end: `${YEAR}-03-06` }
+		stats.activity.topEdited = ['a', 'b', 'c', 'd', 'e'].map((name, i) => ({ fileId: i + 1, name: `${name}.md`, edits: 10 - i }))
+		await route.fulfill({ response, json: stats })
+	})
+	await page.goto('apps/wrapped/')
+	await expect(page.getByRole('heading', { name: `Your ${YEAR}, wrapped` })).toBeVisible()
+	const story = page.locator('.story')
+
+	await page.keyboard.press('ArrowRight')
+	const days = page.locator('.big-number').first()
+	await expect(days).toContainText('1,240')
+	// Each digit reel lands on its digit: one full turn plus the digit
+	await expect(days.locator('.big-number__reel').first()).toHaveAttribute('style', /translateY\(-11em\)/)
+	await expect(page.locator('.heatmap__streak')).toHaveCount(5)
+
+	await page.keyboard.press('ArrowRight')
+	const ranking = page.locator('.story__ranking li')
+	await expect(ranking).toHaveCount(5)
+	const delays = await ranking.evaluateAll(items => items.map(item => parseInt((item as HTMLElement).style.animationDelay)))
+	expect(delays).toEqual([...delays].sort((a, b) => b - a))
+	await expect(ranking.first()).toHaveClass(/story__winner/)
+
+	await page.keyboard.press('ArrowRight')
+	await expect(page.locator('.clock__hand')).toBeVisible()
+
+	await page.keyboard.press('ArrowLeft')
+	await expect(story).toHaveAttribute('data-direction', 'back')
+	await page.keyboard.press('ArrowRight')
+	await expect(story).toHaveAttribute('data-direction', 'forward')
+
+	// Digits keep their order in right-to-left languages
+	await page.keyboard.press('ArrowLeft')
+	await page.keyboard.press('ArrowLeft')
+	await page.evaluate(() => document.body.setAttribute('dir', 'rtl'))
+	const reels = page.locator('.big-number').first().locator('.big-number__cell')
+	await expect(reels).toHaveCount(5)
+	const lefts = await reels.evaluateAll(cells => cells.map(cell => cell.getBoundingClientRect().left))
+	expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+})

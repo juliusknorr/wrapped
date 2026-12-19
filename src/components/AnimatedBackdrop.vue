@@ -134,6 +134,10 @@ const particles = Array.from({ length: 14 }, (_, i) => {
 		animation: none;
 	}
 
+	.backdrop {
+		transition: none;
+	}
+
 	.backdrop__particle {
 		display: none;
 	}

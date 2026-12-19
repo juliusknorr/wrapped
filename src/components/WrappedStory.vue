@@ -5,6 +5,7 @@
 <template>
 	<section ref="root" class="story"
 		:style="{ '--hue': `${index * 38}deg` }"
+		:data-direction="direction"
 		:aria-label="t('wrapped', 'Your {year} in review', { year: stats.year })"
 		@click="onClick">
 		<AnimatedBackdrop />
@@ -32,9 +33,7 @@
 					<p class="story__kicker">
 						{{ t('wrapped', 'Hey {name}', { name: user.displayName }) }}
 					</p>
-					<h2 class="story__title">
-						{{ t('wrapped', 'Your {year}, wrapped', { year: stats.year }) }}
-					</h2>
+					<RevealTitle class="story__title" :text="t('wrapped', 'Your {year}, wrapped', { year: stats.year })" />
 					<p v-if="stats.activity && !stats.activityComplete && stats.year < currentYear" class="story__caption">
 						{{ t('wrapped', 'Part of your activity from {year} has already expired, so some numbers are lower than they were.', { year: stats.year }) }}
 					</p>
@@ -57,6 +56,7 @@
 					<BigNumber :value="activity.activeDays" :label="t('wrapped', 'days this year')" />
 					<YearHeatmap :year="stats.year"
 						:days="activity.days"
+						:streak="activity.longestStreak && activity.longestStreak.days > 1 ? activity.longestStreak : null"
 						:label="t('wrapped', 'Activity per day')" />
 					<p v-if="activity.busiestDay" class="story__caption">
 						{{ t('wrapped', 'Your busiest day was {date}, with {count} actions', {
@@ -84,7 +84,8 @@
 						<ol class="story__ranking" role="list">
 							<li v-for="(file, i) in activity.topEdited"
 								:key="file.fileId"
-								:style="{ animationDelay: `${400 + i * 140}ms` }">
+								:class="{ story__winner: i === 0 }"
+								:style="{ animationDelay: `${countdownDelay(i, activity.topEdited.length, 400)}ms` }">
 								<a :href="fileUrl(file.fileId)"
 									target="_blank"
 									rel="noopener noreferrer"
@@ -99,13 +100,10 @@
 					<p class="story__kicker">
 						{{ t('wrapped', 'You are') }}
 					</p>
-					<h2 class="story__title">
-						{{ personaLabel(activity.peakHour) }}
-					</h2>
-					<BarChart :values="activity.hours"
+					<RevealTitle class="story__title" :text="personaLabel(activity.peakHour)" />
+					<ClockDial :values="activity.hours"
 						:labels="hourLabels"
 						:highlight="activity.peakHour"
-						:label-every="3"
 						:label="t('wrapped', 'Activity per hour of the day')" />
 					<p class="story__caption">
 						{{ t('wrapped', 'Most of your work happened around {hour}. Your busiest month was {month}.', {
@@ -141,7 +139,8 @@
 						<ol class="story__people" role="list">
 							<li v-for="(person, i) in stats.sharing.topRecipients.slice(0, 3)"
 								:key="person.uid"
-								:style="{ animationDelay: `${400 + i * 140}ms` }">
+								:class="{ story__winner: i === 0 }"
+								:style="{ animationDelay: `${countdownDelay(i, Math.min(stats.sharing.topRecipients.length, 3), 400)}ms` }">
 								<NcAvatar :user="person.uid"
 									:display-name="person.displayName"
 									:size="64"
@@ -176,8 +175,8 @@
 					<ol class="story__people" role="list">
 						<li v-for="(person, i) in stats.people"
 							:key="person.uid"
-							:class="{ 'story__person--first': i === 0 }"
-							:style="{ animationDelay: `${300 + i * 140}ms` }">
+							:class="{ 'story__person--first story__winner': i === 0 }"
+							:style="{ animationDelay: `${countdownDelay(i, stats.people.length)}ms` }">
 							<NcAvatar :user="person.uid"
 								:display-name="person.displayName"
 								:size="i === 0 ? 128 : 80"
@@ -218,7 +217,8 @@
 					<ol v-if="calendar.topEvents.length > 0" class="story__ranking" role="list">
 						<li v-for="(event, i) in calendar.topEvents"
 							:key="event.title"
-							:style="{ animationDelay: `${300 + i * 140}ms` }">
+							:class="{ story__winner: i === 0 }"
+							:style="{ animationDelay: `${countdownDelay(i, calendar.topEvents.length)}ms` }">
 							<span class="story__ranking-name">{{ event.title }}</span>
 							<span class="story__breakdown">{{ n('wrapped', '%n time', '%n times', event.count) }}</span>
 						</li>
@@ -261,8 +261,8 @@
 					<ol class="story__people" role="list">
 						<li v-for="(face, i) in stats.faces"
 							:key="face.name"
-							:class="{ 'story__person--first': i === 0 }"
-							:style="{ animationDelay: `${300 + i * 140}ms` }">
+							:class="{ 'story__person--first story__winner': i === 0 }"
+							:style="{ animationDelay: `${countdownDelay(i, stats.faces.length)}ms` }">
 							<span class="story__face"
 								:style="{ backgroundImage: `url('${facePreviewUrl(face.fileId)}')`, ...faceStyle(face) }"
 								aria-hidden="true" />
@@ -340,9 +340,7 @@
 
 				<template v-else-if="slide === 'summary'">
 					<ConfettiBurst />
-					<h2 class="story__title">
-						{{ t('wrapped', 'That was {year}', { year: stats.year }) }}
-					</h2>
+					<RevealTitle class="story__title" :text="t('wrapped', 'That was {year}', { year: stats.year })" />
 					<ul class="story__tiles">
 						<li v-for="tile in tiles" :key="tile.key">
 							<NcIconSvgWrapper :path="tile.icon" :size="28" class="story__tile-icon" />
@@ -410,11 +408,14 @@ import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { countdownDelay } from '../visuals.ts'
 import { buildSlides, faceStyle, flag, slideAt, formatBytes, formatChange, formatDuration, funFacts, persona, type FunFact, type Stats, type TileKey, yearChange } from '../slides.ts'
 import { mdiBookmarkOutline, mdiBookOpenPageVariantOutline, mdiCalendar, mdiCalendarCheck, mdiCheckCircle, mdiChefHat, mdiEarth, mdiEmailFastOutline, mdiImage, mdiMessageText, mdiNoteTextOutline, mdiPencil, mdiPhone, mdiShareVariant } from '@mdi/js'
 import { renderCard } from '../card.ts'
 import AnimatedBackdrop from './AnimatedBackdrop.vue'
 import BarChart from './BarChart.vue'
+import ClockDial from './ClockDial.vue'
+import RevealTitle from './RevealTitle.vue'
 import BigNumber from './BigNumber.vue'
 import CategoryBars from './CategoryBars.vue'
 import ConfettiBurst from './ConfettiBurst.vue'
@@ -610,7 +611,10 @@ async function shareCard() {
 	}
 }
 
+const direction = ref<'forward' | 'back'>('forward')
+
 function go(step: number) {
+	direction.value = step < 0 ? 'back' : 'forward'
 	index.value = Math.min(Math.max(index.value + step, 0), slides.value.length - 1)
 }
 
@@ -837,6 +841,23 @@ a.story__ranking-name {
 	}
 }
 
+/* Number 1 of a countdown lands bigger, with a short glow */
+.story__people li.story__winner,
+.story__ranking li.story__winner {
+	animation: crown 900ms cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+}
+
+@keyframes crown {
+	from {
+		opacity: 0;
+		transform: scale(1.8);
+		filter: blur(8px);
+	}
+	60% {
+		filter: drop-shadow(0 0 24px rgb(255 255 255 / 70%));
+	}
+}
+
 .story__tiles {
 	display: flex;
 	flex-wrap: wrap;
@@ -958,12 +979,20 @@ a.story__ranking-name {
 
 .slide-enter-from {
 	opacity: 0;
-	transform: translateY(24px) scale(0.98);
+	transform: translateX(48px) scale(0.98);
 }
 
 .slide-leave-to {
 	opacity: 0;
-	transform: translateY(-24px);
+	transform: translateX(-48px) scale(0.98);
+}
+
+.story[data-direction='back'] .slide-enter-from {
+	transform: translateX(-48px) scale(0.98);
+}
+
+.story[data-direction='back'] .slide-leave-to {
+	transform: translateX(48px) scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -972,7 +1001,9 @@ a.story__ranking-name {
 	.story__flags li,
 	.story__ranking li,
 	.story__facts li,
-	.story__months li {
+	.story__months li,
+	.story__people li.story__winner,
+	.story__ranking li.story__winner {
 		animation: none;
 	}
 
@@ -982,7 +1013,9 @@ a.story__ranking-name {
 	}
 
 	.slide-enter-from,
-	.slide-leave-to {
+	.slide-leave-to,
+	.story[data-direction='back'] .slide-enter-from,
+	.story[data-direction='back'] .slide-leave-to {
 		transform: none;
 	}
 }
